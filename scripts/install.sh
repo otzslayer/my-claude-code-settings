@@ -626,7 +626,7 @@ fi
 # 부분 clone이나 .gitignore opt-in 누락으로 빠지면 description 트리거가
 # 걸려도 스킬이 없으므로 존재 여부만 확인한다.
 # .gitignore의 skills opt-in 목록과 같이 움직인다.
-for _skill in capturing-learnings clarify-korean-writings editorial-flow-diagram fastapi-project-structure polish-korean \
+for _skill in capturing-learnings clarify-korean-writings editorial-flow-diagram fastapi-project-structure \
     python-architecture python-coding-style translate-doc write-korean-doc write-korean-docstring; do
     if [[ -f "$REPO_ROOT/skills/$_skill/SKILL.md" ]]; then
         ok "손-작성 스킬 $_skill 존재"

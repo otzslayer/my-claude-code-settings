@@ -1,6 +1,6 @@
 ---
 name: write-korean-docstring
-description: Python 패키지에 한국어 docstring을 새로 쓰거나 기존 docstring을 습니다체로 통일할 때 쓴다. 공개 API를 찾고, 파일 하나로 샘플을 확인받은 뒤 나머지에 적용하고, 코드가 바뀌지 않았는지와 문체를 스크립트로 검증한다. 문서 파일을 쓰는 일은 write-korean-doc, 이미 쓴 산문을 다듬는 일은 polish-korean이 맡는다.
+description: Python 패키지에 한국어 docstring을 새로 쓰거나 기존 docstring을 습니다체로 통일할 때 쓴다. 공개 API를 찾고, 파일 하나로 샘플을 확인받은 뒤 나머지에 적용하고, 코드가 바뀌지 않았는지와 문체를 스크립트로 검증한다. 문서 파일을 쓰는 일은 write-korean-doc, 이미 쓴 산문을 고쳐 쓰는 일은 clarify-korean-writings가 맡는다.
 argument-hint: "<패키지 디렉터리> [범위나 요청]"
 ---
 

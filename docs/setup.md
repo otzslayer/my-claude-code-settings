@@ -19,7 +19,7 @@
 | `settings.json` 필터 | 항상 등록 | 아래 "settings.json 로컬 블록 필터" |
 | 마지막 점검 | 항상 실행 | 아래 설명 |
 
-마지막 점검은 설치를 하지 않고 빠진 것을 찾기만 합니다. 설치기는 `settings.json`에서 실제로 등록된 훅과 statusLine 명령을 뽑아 PATH에 있는지, 파일이 있는지, 실행 권한이 있는지 확인합니다. 명령 목록을 설치기에 적어 두지 않고 설정에서 뽑기 때문에 저장소에 없는 머신 로컬 훅도 함께 확인합니다. 추적하는 스킬 10종이 제자리에 있는지도 봅니다. 해결하지 못한 항목은 마지막 요약에 모아 출력합니다.
+마지막 점검은 설치를 하지 않고 빠진 것을 찾기만 합니다. 설치기는 `settings.json`에서 실제로 등록된 훅과 statusLine 명령을 뽑아 PATH에 있는지, 파일이 있는지, 실행 권한이 있는지 확인합니다. 명령 목록을 설치기에 적어 두지 않고 설정에서 뽑기 때문에 저장소에 없는 머신 로컬 훅도 함께 확인합니다. 추적하는 스킬 9종이 제자리에 있는지도 봅니다. 해결하지 못한 항목은 마지막 요약에 모아 출력합니다.
 
 설치가 끝나면 Claude Code를 재시작합니다. Claude Code가 `enabledPlugins`와 `extraKnownMarketplaces`를 읽어 플러그인을 설치하고, statusLine은 플러그인 캐시가 생긴 뒤에 표시됩니다.
 
@@ -92,7 +92,7 @@ git에는 파일 안의 일부 블록만 추적에서 빼는 기능이 없습니
 | 경로 | 추적하지 않는 이유 |
 |---|---|
 | `plugins/` | Claude Code가 관리함 |
-| `skills/` (직접 만든 10종 제외) | 플러그인, npm, CLI로 다시 설치할 수 있음 |
+| `skills/` (직접 만든 9종 제외) | 플러그인, npm, CLI로 다시 설치할 수 있음 |
 | `docs/plans/` | 공개 저장소라 제외함. 계획 파일 삭제 금지 규칙은 그대로 적용되어 작업 트리에만 남음 |
 | `memory/`, `projects/` | 머신별 세션 메모리이고 민감한 정보가 있을 수 있음 |
 | `settings.local.json`, `local-hooks.json` | 머신 로컬 설정 |
@@ -105,7 +105,7 @@ git에는 파일 안의 일부 블록만 추적에서 빼는 기능이 없습니
 | 플러그인 스킬 | Claude Code 재시작 때 자동으로 설치됨 |
 | npm 스킬 (`slides-grab`, `slides-grab-*`) | `npm install -g slides-grab` |
 | CLI 스킬 (`graphify`) | `uv tool install graphifyy` 뒤 `graphify install --platform claude` |
-| 직접 만든 스킬 10종 | clone만으로 복원됨 |
+| 직접 만든 스킬 9종 | clone만으로 복원됨 |
 
 직접 만든 스킬 가운데 `python-coding-style`은 ruff 설정의 원본이고 `fastapi-project-structure/templates/pyproject-template.toml`이 그 설정을 옮겨 쓴 사본입니다. 한쪽을 고치면 다른 쪽도 함께 고칩니다.
 
