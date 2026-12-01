@@ -31,7 +31,7 @@ bash ~/.claude/scripts/install.sh
 | `CLAUDE.md` | 전역 개발 지침: 작업 순서, 스킬 호출 규칙, 범위 확인, `TODO.md` 관리 |
 | `rules/` | 행동 규칙 4종 (아래 "규칙 파일 계층") |
 | `output-styles/korean.md` | 한국어 출력 스타일 |
-| `skills/` | 직접 만든 스킬 9종 |
+| `skills/` | 직접 만든 스킬 10종 |
 | `commands/` | Obsidian 노트용 슬래시 커맨드 3종 |
 | `hooks/` | 훅 스크립트 4종 |
 | `agents/` | 서브에이전트 정의 14종 |
@@ -44,6 +44,7 @@ bash ~/.claude/scripts/install.sh
 |---|---|
 | `write-korean-doc` | 한국어 문서를 인터뷰부터 점검 스크립트까지 거쳐 새로 씀 |
 | `polish-korean` | 이미 쓴 한국어 산문을 하우스 스타일로 교정하고 내용 문제는 보고함 |
+| `clarify-korean-writings` | 읽기 어려운 한국어 문장을 찾아 지적하고 문장 구조를 바꿔 다시 씀. 고른 수정안만 반영함 |
 | `translate-doc` | 영어 마크다운을 한국어로 번역함. `/translate-doc`으로만 실행됨 |
 | `write-korean-docstring` | Python 패키지의 docstring을 한국어 습니다체로 쓰거나 통일함 |
 | `capturing-learnings` | 끝난 작업에서 배운 것 하나를 `docs/solutions/`에 기록함. 기록할 것이 없으면 쓰지 않음 |
@@ -116,6 +117,7 @@ flowchart TD
 | 작업 | 쓰는 것 |
 |---|---|
 | 새 문서 쓰기 | `write-korean-doc`: 인터뷰, 원문 재확인, 개요 확인, 절별 작성, `scripts/check.py` 점검 |
+| 읽기 어려운 문장 다시 쓰기 | `clarify-korean-writings`: 문장 구조를 바꾼 수정안을 보고한 뒤 고른 것만 반영함. 마감은 `polish-korean`이 맡음 |
 | 이미 쓴 글 다듬기 | `polish-korean`: 파일 단위 작업은 `polish-korean-worker` 에이전트에 맡김 |
 | 영어 문서 번역 | `/tag-doc`으로 태그를 붙인 뒤 `/translate-doc` |
 | Python docstring | `write-korean-docstring` |
