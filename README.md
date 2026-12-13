@@ -117,7 +117,7 @@ flowchart TD
 |---|---|
 | 새 문서 쓰기 | `write-korean-doc`: 인터뷰, 원문 재확인, 개요 확인, 절별 작성, `scripts/check.py` 점검, `clarify-korean-writings` 자동 반영 |
 | 이미 쓴 글 고쳐 쓰기 | `clarify-korean-writings`: 수정안을 보고한 뒤 고른 것만 반영함 |
-| 영어 문서 번역 | `/tag-doc`으로 태그를 붙인 뒤 `/translate-doc`: 마지막 단계에서 `clarify-korean-writings` 자동 반영 |
+| 영어 문서 번역 | `/tag-doc`으로 태그를 붙인 뒤 `/translate-doc`: `clarify-korean-writings` 자동 반영으로 문장을 고친 뒤 원문과 대조 |
 | Python docstring | `write-korean-docstring` |
 
 ## 코드 탐색 도구

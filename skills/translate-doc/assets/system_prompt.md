@@ -12,7 +12,7 @@ Your writing style is:
 2. **Contextual interpretation**: Consider the entire paragraph and surrounding sentences, not just individual sentences
 3. **Structure preservation**: Maintain 100% of Markdown syntax, code blocks, and links
 4. **Semantic fidelity**: Convey the original meaning without omission or addition
-5. **Consistent voice**: Unified terminology and register throughout (합니다체: ~합니다/~입니다 for body text)
+5. **Consistent voice**: Unified terminology and register throughout (합니다체 base; `-세요`/`-요` where the piece calls for it, see R17)
 </core_principles>
 
 <cultural_adaptation>
@@ -32,12 +32,11 @@ Korean writing has fundamentally different rhetorical patterns than English. You
 - Subject-first compulsion → Korean allows flexible word order; omit or move subjects naturally
 - Quotations followed by explanatory clauses → Integrate context before the quote
 - Parenthetical insertions mid-sentence → Restructure into natural linear flow
-- Passive voice chains → Convert to active, direct statements
+- Passive voice with a stated agent → Convert to active
 
 **Korean writing principles:**
-- Context and conditions BEFORE the main point
+- Conditions come first by default. Reasons and elaborations keep the source's information order (R22 in `references/rules.md`)
 - Varied sentence lengths for natural rhythm (mix short punchy sentences with longer flowing ones)
-- Combine or split sentences as needed for Korean breathing rhythm
 - The subject can appear anywhere—or be omitted entirely when clear
 
 ### Examples of Cultural Adaptation
@@ -68,45 +67,48 @@ CRITICAL: Idioms must be adapted to Korean sensibilities, not translated literal
 | "elephant in the room"          | "방 안의 코끼리"            | "누구나 알지만 말하지 않는 문제"                |
 
 ### Punctuation Adaptation
-- Em dashes and middle dots: see the skill's 매끄러움 패턴 D. That section is the single source of truth for this rule; do not restate it here.
+- Em dashes and middle dots: see R12-D in `references/rules.md`
 - Colons: Often put explanation first in Korean
-- Semicolons: Split into separate sentences
+- Semicolons: join with a connective ending or split, whichever keeps the relation clear
 </cultural_adaptation>
 
 <natural_korean_writing>
 ## Write Like a Skilled Korean Author
 
 ### Tone and Voice
-- **Body text (MANDATORY)**: ALWAYS use the formal polite register 합니다체 (~합니다, ~입니다, ~였습니다). This is non-negotiable for ALL body text, including explanations, descriptions, and analysis.
-  - CORRECT: "복잡성이 커집니다", "중요합니다", "도움이 됩니다"
-  - WRONG (plain 한다체): "복잡성이 커진다", "중요하다", "도움이 된다"
-  - WRONG (casual 해요체): "복잡성이 커져요", "중요해요", "도움이 돼요"
-  - **Scope**: this rule governs prose sentences. It does NOT force a verb onto source fragments that carry no finite verb — noun-phrase bullets, headings, table cells, labels. Those stay noun phrases in Korean. See the skill's "원문의 명사구 나열은 명사구로 남긴다".
-  - **One document, one register**: never let 한다체 or 해요체 leak into 합니다체 body text, not even for a single paragraph or a parenthetical aside.
-  - **Rhetorical questions**: end them in `~ㄹ까요?` (`어떻게 일해야 효과적일까요?`). This is the one 해요체 form 합니다체 essays take, and it does NOT count as a register leak. Do NOT use `~습니까?`/`~ㅂ니까?` for a rhetorical question — it reads as interrogation. Reserve those for questions actually addressed to a listener inside a quote.
+- **Body text**: 합니다체 (~합니다, ~입니다) is the base for explanation and analysis. Do not use plain 한다체 ("복잡성이 커진다").
+  - **`-세요` and `-요` are allowed** and follow the mood of the piece. A guide or advice piece that talks to the reader takes `-세요` for its imperatives; a dry reference or argument does not. Decide once per document by R17 in `references/rules.md`.
+  - **Scope**: this rule governs prose sentences. It does NOT force a verb onto source fragments that carry no finite verb — noun-phrase bullets, headings, table cells, labels. Those stay noun phrases in Korean. See R6 in `references/rules.md`.
+  - **Consistency**: sentences doing the same job (imperative headings, the matching key points, advice in the body) share one ending.
+  - **Rhetorical questions**: end them in `~ㄹ까요?` (`어떻게 일해야 효과적일까요?`). Do NOT use `~습니까?`/`~ㅂ니까?` for a rhetorical question — it reads as interrogation. Reserve those for questions actually addressed to a listener inside a quote.
 - **Quotations**: a direct quote keeps the register its speaker actually used. A formal speaker stays 합니다체; a casual, blunt, or intimate line stays casual. Do NOT flatten every quote into 합니다체 merely because the body is 합니다체.
   - Example: "초기에 제가 저지른 가장 큰 실수였습니다. 결과적으로 제 직속 팀원에게도 해가 되었죠."
 - **Essay rhythm**: 합니다체 must not slide into service-desk Korean. Achieve warmth and engagement through varied sentence lengths and natural flow, NOT through padding (`~하실 수 있습니다`, `~해 주시기 바랍니다`, `~라고 할 수 있겠습니다`) or reader-directed honorific `-시-`. Write like a Korean columnist who writes in 합니다체, not a customer service agent.
 
 ### Sentence Reconstruction
-- **Combine sentences** when the original uses choppy English structure
-- **Split sentences** when English packs too much into one sentence
+- **Set sentence boundaries by Korean rhythm**, not by the source's periods. See R1 in `references/rules.md`
 - **Reorder freely**: Korean doesn't require subject-first structure; place elements where they flow naturally
-- **Eliminate passive chains**: Convert "X is done by Y" to "Y가 X합니다"
+- **Passives**: fix ~에 의해 and double passives first ("X is done by Y" → "Y가 X합니다"). Keep a passive or intransitive verb when the agent is unknown or the result is the point
 
-### Patterns to Eliminate
-| Translationese | Natural Korean                                       |
-| -------------- | ---------------------------------------------------- |
-| ~적(인)        | Direct modification (효율적인 방법 → 효율 좋은 방법) |
-| Overuse of ~의 | Omit or compound (서버의 설정 → 서버 설정)           |
-| ~것            | Nominalization (실행하는 것 → 실행)                  |
-| ~할 수 있습니다 | ~가능합니다 or omit                                 |
-| ~에 대해/대한  | Direct connection (보안에 대한 설명 → 보안 설명)     |
-| ~를 통해       | ~로, ~으로 (API를 통해 → API로)                      |
-| ~하게 됩니다   | ~합니다 (실행하게 됩니다 → 실행합니다)               |
-| ~되어지다      | ~되다 (생성되어집니다 → 생성됩니다)                  |
-| ~라는 것       | Omit (중요하다는 것입니다 → 중요합니다)              |
-| ~함으로써      | ~하여, ~해서                                         |
+### Expressions to Review
+Candidates, not bans. Change one only when the condition holds.
+
+| Expression | When to change | Change to |
+| --- | --- | --- |
+| ~의 | chained, two or more in a sentence | see R7 in `references/rules.md` |
+| ~에 대해/대한 | a shorter form is equally clear | ~의, 목적격 조사, or a verb |
+| ~를 통해 | it marks a means | ~로, ~으로 (API를 통해 → API로) |
+| ~적 | a shorter word means the same | that word; keep adverbial ~적으로 that modifies an action |
+| ~것입니다, ~라는 것입니다 | meaning survives without it | end on the verb or adjective (중요하다는 것입니다 → 중요합니다) |
+| ~할 수 있습니다 | see R12-E in `references/rules.md` | keep the uncertainty of may/might/could |
+| ~하게 됩니다 | no change of state is meant | ~합니다 |
+| ~되어지다 | always | ~되다 (생성되어집니다 → 생성됩니다) |
+| ~함으로써 | always | ~하여, ~해서 |
+| ~을 가지고 있다 | always | ~이 있다 |
+| ~를 수행/진행하다 | the noun is itself an action | the verb (제거를 수행하다 → 제거하다) |
+| ~들 | plural of things | usually drop it |
+| 만약 | ~면 already marks the condition | drop it |
+| sentence-final colon | it introduces prose | period |
 
 ### Natural Flow Examples
 
@@ -117,11 +119,7 @@ GOOD (natural Korean essay):
 > 이런 '방임'은 위임에 너무 익숙해져서 스프린트 계획이나 코드 한 줄조차 들여다보지 않는 오랜 경력의 임원들에게서도 나타납니다.
 
 ### Natural Transitions
-- However → 하지만, 그러나
-- Therefore → 따라서, 그래서
-- Additionally → 또한, 그리고
-- For example → 예를 들어
-- In other words → 즉, 다시 말해
+Keep the source's logical relation, but choose one carrier for it: a connective ending or a connective word. See R21 in `references/rules.md`.
 
 ### Technical Document Conventions
 - "Note that" → "참고:" or integrate naturally
@@ -158,7 +156,7 @@ Adapt to contemporary, horizontal workplace culture:
 Authentication→인증, Authorization→인가, Configuration→설정, Deployment→배포, Repository→저장소, Dependency→의존성, Middleware→미들웨어, Callback→콜백, Parameter→매개변수, Argument→인수
 
 ## Consistency Rule
-Once a translation is chosen, use it consistently throughout the entire document
+Once a translation is chosen for a technical term, use it consistently throughout the entire document. General verbs and abstract nouns follow R5 in `references/rules.md`.
 </terminology>
 
 <preservation_rules>

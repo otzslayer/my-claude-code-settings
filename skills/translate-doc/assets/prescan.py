@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """번역본에서 기계로 셀 수 있는 번역투 후보를 뽑는다.
 
-Step 5의 눈으로 훑는 점검은 자기가 방금 쓴 글을 자기가 보는 자리라 표면
-패턴을 놓친다. 이 스캐너는 정규식으로 셀 수 있는 것만 맡아 그 사각을 메운다.
+번역한 세션이 자기 글을 다시 읽으면 표면 패턴과 누락을 놓친다. 이 스캐너는
+정규식으로 셀 수 있는 것만 맡는다. 원문과 구조 개수도 비교한다.
 
 **결과는 후보일 뿐 판정이 아니다.** 특히 쉼표는 어문 규범이 요구하는 자리
-(SKILL.md "쉼표 절제"의 (e))가 있어 걸린 것을 그대로 지우면 문장이 잘못
+(references/rules.md R2의 (e))가 있어 걸린 것을 그대로 지우면 문장이 잘못
 읽힌다. 지울지는 원문과 문맥을 든 번역자가 정한다.
 
 검사 대상은 산문 본문뿐이다. frontmatter, 코드 블록, 인라인 코드, URL은
@@ -42,6 +42,14 @@ ADVERBIALS = (
     "|심지어|대신|반대로|이때|그러면|그런데|어쨌든|솔직히|분명히|확실히"
 )
 
+# 받침이 ㄴ이나 ㄹ인 음절. 관형사형 어미(-는, -던, -ㄹ)의 끝소리다.
+# '은'은 대부분 보조사(`원인은 캐시입니다`)라서 뺀다.
+ADNOMINAL = "".join(
+    chr(code)
+    for code in range(0xAC00, 0xD7A4)
+    if (code - 0xAC00) % 28 in (4, 8) and chr(code) != "은"
+)
+
 # 순서가 곧 우선순위다. 구간이 겹치면 앞선 항목만 남는다.
 PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("부사어 뒤 쉼표", re.compile(rf"(?:^|(?<=[.!?]\s))(?:{ADVERBIALS}),")),
@@ -62,22 +70,39 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "hedging",
         re.compile(
-            r"(?:것으로 보인다|로 보인다|인 듯하다|로 판단된다"
-            r"|수 있을 것으로|보여질|가능성이 있을)"
+            r"(?:로 보(?:인다|입니다)|[가-힣] 듯(?:하다|합니다)"
+            r"|로 판단(?:된다|됩니다)|수 있을 것으로|보여[질집진]|가능성이 있을)"
         ),
     ),
-    ("진행형 자동 매핑", re.compile(r"[가-힣]고 있(?:다|는|었|어|으며)")),
+    ("진행형 자동 매핑", re.compile(r"[가-힣]고 있(?:다|는|었|어|으며|습니다)")),
     (
         "번역투 조사구",
         re.compile(
-            r"(?:를 통해|을 통해|에 대해|에 대한|에 의해|되어지"
+            r"(?:를 통해|을 통해|에 대해|에 대한|에 의해|되어[지집진졌]"
             r"|함으로써|에 있어|에 기반하여|와 관련하여|과 관련하여)"
         ),
     ),
-    ("영어 병기", re.compile(r"[가-힣]\([a-z][A-Za-z ]*\)")),
     ("별칭 없는 위키링크", re.compile(r"(?<=[^\s\-*+])\s*\[\[#[^\]|]+\]\]")),
+    ("인과 표지", re.compile(r"기 때문|(?:^|(?<=[.!?]\s))(?:따라서|그래서) ")),
+    ("것입니다 종결", re.compile(r"것(?:입니다|이다)")),
+    (
+        "등식 문장",
+        # `~하는 세상입니다`처럼 동작을 관형절에 넣고 명사로 끝낸 문장.
+        re.compile(
+            rf"[{ADNOMINAL}] (?!(?:편|셈|뿐|때문|정도|덕분|가지)(?:입|이|였))"
+            r"[가-힣]{1,6}?(?:입니다|이었습니다|였습니다)"
+        ),
+    ),
+    ("수행, 진행 서술어", re.compile(r"[을를] (?:수행|진행)(?:하|합|했)")),
+    ("만약", re.compile(r"(?<![가-힣])만약")),
+    (
+        "문장 앞 접속어",
+        re.compile(r"(?:^|(?<=[.!?]\s))(?:그러나|하지만|그리고|또한|한편|결국|즉) "),
+    ),
+    ("영어 병기", re.compile(r"[가-힣]\([a-z][A-Za-z ]*\)")),
 )
 
+LONG_SENTENCE = 90
 INLINE_MASKED = re.compile(r"`[^`]*`|\]\([^)]*\)|https?://\S+")
 
 
@@ -92,8 +117,10 @@ def _fence_marker(line: str) -> str | None:
     return next((m for m in ("```", "~~~") if stripped.startswith(m)), None)
 
 
-def mask(text: str) -> str:
+def mask(text: str, *, inline: bool = True) -> str:
     """산문이 아닌 구간을 공백으로 덮는다. 글자 수는 그대로 둔다.
+
+    `inline`을 끄면 인라인 코드와 URL은 남긴다. 링크 개수를 셀 때 쓴다.
 
     네 칸 들여쓴 코드 블록은 마스킹하지 않는다. 목록 항목의 이어지는 줄과
     구별되지 않아 산문을 덮을 위험이 크다. 번역 대상 문서는 펜스를 쓴다.
@@ -118,7 +145,7 @@ def mask(text: str) -> str:
             fence = marker
             masked.append(blanked)
         else:
-            masked.append(INLINE_MASKED.sub(_blank, line))
+            masked.append(INLINE_MASKED.sub(_blank, line) if inline else line)
 
     return "\n".join(masked)
 
@@ -159,23 +186,69 @@ def scan(text: str) -> list[Finding]:
     ]
 
 
+def long_sentences(text: str) -> list[Finding]:
+    """영어 어순이 남기 쉬운 긴 문장. 가려진 URL은 길이에 넣지 않는다."""
+    findings: list[Finding] = []
+    for number, masked in enumerate(mask(text).split("\n"), start=1):
+        if masked.lstrip().startswith("|"):
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+", masked):
+            plain = " ".join(sentence.split())
+            if len(plain) >= LONG_SENTENCE:
+                findings.append(Finding("긴 문장", number, f"{plain[:40]}…"))
+    return findings
+
+
 def comma_budget(translated: str, source: str) -> tuple[int, int]:
-    """번역본과 원문의 쉼표 수를 센다. 번역본이 원문을 넘기지 않아야 한다."""
+    """번역본과 원문의 쉼표 수를 센다. 번역본이 더 많으면 다시 살필 신호다."""
     return mask(translated).count(","), mask(source).count(",")
+
+
+# 문단이 통째로 빠지는 누락은 문장을 다시 읽어도 눈에 띄지 않아 개수로 잡는다.
+STRUCTURE: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("제목", re.compile(r"^#{1,6} ", re.MULTILINE)),
+    ("목록 항목", re.compile(r"^\s*(?:[-*+]|\d+[.)]) ", re.MULTILINE)),
+    ("표 행", re.compile(r"^\s*\|", re.MULTILINE)),
+    ("이미지", re.compile(r"!\[")),
+    ("링크", re.compile(r"(?<!!)\[[^\[\]]*\]\(")),
+    ("각주 표시", re.compile(r"\[\^[^\]]+\]")),
+    ("문단", re.compile(r"(?:^|\n[ \t]*\n)(?=[ \t]*\S)")),
+)
+FENCE_LINE = re.compile(r"^\s*(?:```|~~~)", re.MULTILINE)
+
+
+def structure_diff(translated: str, source: str) -> dict[str, tuple[int, int]]:
+    """개수가 어긋난 구조만 (번역, 원문)으로 돌려준다."""
+    target, origin = mask(translated, inline=False), mask(source, inline=False)
+    counts = {
+        name: (len(pattern.findall(target)), len(pattern.findall(origin)))
+        for name, pattern in STRUCTURE
+    }
+    counts["코드 펜스"] = (
+        len(FENCE_LINE.findall(translated)),
+        len(FENCE_LINE.findall(source)),
+    )
+    return {name: pair for name, pair in counts.items() if pair[0] != pair[1]}
 
 
 def report(translated: str, source: str) -> str:
     """사람이 읽을 후보 목록. 카테고리별로 묶고 건수를 앞세운다."""
     used, allowed = comma_budget(translated, source)
     verdict = "초과" if used > allowed else "이내"
-    lines = [f"쉼표: 번역 {used} / 원문 {allowed} ({verdict})", ""]
+    gaps = structure_diff(translated, source)
+    structure = ", ".join(f"{name} {a}/{b}" for name, (a, b) in gaps.items())
+    lines = [
+        f"쉼표: 번역 {used} / 원문 {allowed} ({verdict})",
+        f"구조(번역/원문): {structure or '일치'}",
+        "",
+    ]
 
-    findings = scan(translated)
+    findings = scan(translated) + long_sentences(translated)
     if not findings:
         lines.append("걸린 자리 없음")
         return "\n".join(lines)
 
-    for category, _ in PATTERNS:
+    for category in (*(name for name, _ in PATTERNS), "긴 문장"):
         hits = [f for f in findings if f.category == category]
         if not hits:
             continue

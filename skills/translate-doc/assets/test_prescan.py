@@ -130,3 +130,73 @@ def test_report_names_every_category_that_fired() -> None:
 
 def test_report_says_clean_when_nothing_fires() -> None:
     assert "걸린 자리 없음" in prescan.report("값이 낮아진다.", source="It falls.")
+
+
+def test_polite_hedging_is_flagged() -> None:
+    assert "hedging" in cats("지연이 줄어드는 것으로 보입니다.")
+    assert "hedging" in cats("원인은 캐시인 듯합니다.")
+
+
+def test_polite_progressive_is_flagged() -> None:
+    assert "진행형 자동 매핑" in cats("작업을 실행하고 있습니다.")
+
+
+def test_polite_double_passive_is_flagged() -> None:
+    assert "번역투 조사구" in cats("파일이 생성되어집니다.")
+
+
+def test_causal_marker_is_flagged() -> None:
+    assert "인과 표지" in cats("캐시를 껐기 때문에 느려졌습니다.")
+
+
+def test_nominal_ending_is_flagged() -> None:
+    assert "것입니다 종결" in cats("핵심은 사람을 먼저 보는 것입니다.")
+
+
+def test_light_verb_is_flagged() -> None:
+    assert "수행, 진행 서술어" in cats("제거를 수행합니다.")
+
+
+def test_manyak_is_flagged() -> None:
+    assert "만약" in cats("만약 값이 비어 있으면 멈춥니다.")
+
+
+def test_sentence_initial_connective_without_comma_is_flagged() -> None:
+    assert "문장 앞 접속어" in cats("값을 읽습니다. 그러나 저장하지 않습니다.")
+    assert "문장 앞 접속어" not in cats("값을 읽고 그러나 저장하지 않습니다.")
+
+
+def test_structure_diff_reports_missing_parts() -> None:
+    source = "# A\n\nOne [x](http://a.b).\n\n## B\n\nTwo.\n"
+    translated = "# 가\n\n하나.\n\n둘.\n"
+    diff = prescan.structure_diff(translated, source)
+    assert diff == {"제목": (1, 2), "링크": (0, 1), "문단": (3, 4)}
+
+
+def test_structure_diff_ignores_headings_inside_code() -> None:
+    assert prescan.structure_diff("```\n# 주석\n```\n", "```\n# a\n# b\n```\n") == {}
+
+
+def test_report_names_structure_mismatch() -> None:
+    assert "제목 1/2" in prescan.report("# 가\n", source="# A\n\n# B\n")
+
+
+def test_equation_sentence_is_flagged() -> None:
+    assert "등식 문장" in cats("맡기는 세상은 소설이 많아지는 세상입니다.")
+    assert "등식 문장" in cats("캐싱은 시점을 판단할 문제였습니다.")
+
+
+def test_equation_sentence_skips_plain_endings() -> None:
+    assert "등식 문장" not in cats("원인은 캐시입니다.")
+    assert "등식 문장" not in cats("값이 큰 편입니다.")
+    assert "등식 문장" not in cats("지금은 하나만 남았을 뿐입니다.")
+
+
+def test_long_sentences_are_listed_without_counting_urls() -> None:
+    long = "가" * 100 + "습니다."
+    url = "[짧은 문장](http://example.com/" + "a" * 120 + ")입니다."
+    assert [f.line for f in prescan.long_sentences(f"{url}\n\n{long}")] == [3]
+
+
+def test_long_sentences_are_reported() -> None:
+    assert "긴 문장 1건" in prescan.report("가" * 100 + "습니다.", source="A.")
