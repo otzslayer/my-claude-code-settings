@@ -49,7 +49,7 @@
 
 원문의 불릿, 표, 라벨, 제목이 정동사 없는 명사구면 한국어도 명사구로 끝내고, 문장이면 문장으로 옮긴다. 뒤에서 꾸미던 말이 앞으로 오면서 꾸미는 대상이 바뀌지 않았는지 본다. 같은 층의 소제목과 한 목록의 항목은 원문이 나란하면 한국어도 어미와 형태를 맞춘다.
 
-예: `a stateless core that scales on ordinary HTTP infrastructure` → `평범한 HTTP 인프라에서 확장되는 **무상태 코어**`
+예: `a stateless core that scales on ordinary HTTP infrastructure` → `평범한 HTTP 인프라에서 확장되는 **스테이트리스 코어**`
 
 ### R7. 조사와 어미로 관계를 드러낸다 `전체`
 
