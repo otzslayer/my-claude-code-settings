@@ -200,3 +200,69 @@ def test_long_sentences_are_listed_without_counting_urls() -> None:
 
 def test_long_sentences_are_reported() -> None:
     assert "긴 문장 1건" in prescan.report("가" * 100 + "습니다.", source="A.")
+
+
+def frames(text: str) -> list[str]:
+    return [f.category for f in prescan.source_frames(text)]
+
+
+def test_hypothetical_frame_spans_the_whole_sentence() -> None:
+    found = frames(
+        "Suppose you're worried about AI because you think this gives power, "
+        "not (like me) because you find it unpleasant."
+    )
+    assert found == ["가정, 인식 동사, 부정과 초점"]
+
+
+def test_stance_verb_is_listed() -> None:
+    assert frames("In particular, I think that the question is about power.") == [
+        "인식 동사"
+    ]
+
+
+def test_attribution_verb_with_that_clause_is_listed() -> None:
+    assert frames(
+        "Note that this plan does not involve convincing your manager that "
+        "you need projects."
+    ) == ["귀속"]
+
+
+def test_mid_sentence_colon_and_degree_adverb_are_listed() -> None:
+    assert frames(
+        "The contrary view is this, which I find woefully unconvincing: "
+        "Pangram does report false positives."
+    ) == ["정도 부사, 쌍점"]
+
+
+def test_each_sentence_is_one_finding() -> None:
+    text = "You should love it if you hate AI. Probably not. The cache works."
+    found = prescan.source_frames(text)
+    assert [f.category for f in found] == ["조건", "추측 부사"]
+
+
+def test_sentence_initial_condition_is_not_listed() -> None:
+    # 문장 앞 조건절은 한국어에서도 앞에 남아 나눠도 잘리지 않는다.
+    assert frames("If you hate AI, shouldn't you love a tool that unmasks it?") == []
+
+
+def test_hypothetical_needs_to_open_the_sentence() -> None:
+    assert frames("It's hard to imagine anything else.") == []
+    assert frames("Imagine you run a team of ten.") == ["가정"]
+
+
+def test_headings_have_no_frame() -> None:
+    assert frames("# Who gets to decide if something is written by AI?") == []
+
+
+def test_plain_sentence_has_no_frame() -> None:
+    assert frames("The cache stores embeddings for later queries.") == []
+
+
+def test_source_frames_skip_code() -> None:
+    assert frames("```\nif ready:\n    suppose()\n```\n") == []
+
+
+def test_report_lists_source_frames_for_the_fidelity_check() -> None:
+    report = prescan.report("값이 낮아진다.", source="I think it falls.")
+    assert "원문의 틀 1문장" in report
+    assert "원문 L1" in report

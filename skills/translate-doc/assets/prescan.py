@@ -199,6 +199,101 @@ def long_sentences(text: str) -> list[Finding]:
     return findings
 
 
+# 원문에서 여러 절에 걸치는 틀. 번역에서 문장을 나누거나 합치면 틀이 한쪽
+# 문장에만 남거나 넓어져 확신의 정도와 말한 사람이 바뀐다(rules.md R24).
+# 낱말 목록이 아니라 문장 목록을 내는 까닭은 Step 9가 그 문장의 번역 전체를
+# 보게 하려는 데 있다.
+FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "가정",
+        # 문장을 여는 명령형만 가정이다. "hard to imagine"은 가정이 아니다.
+        re.compile(
+            r"^\W*(?:suppose|supposing|imagine|let(?:'s| us) say|pretend|what if)\b"
+            r"|\bhypothetically\b",
+            re.IGNORECASE,
+        ),
+    ),
+    ("조건", re.compile(r"\b(?:if|unless|provided that|assuming)\b", re.IGNORECASE)),
+    (
+        "인식 동사",
+        re.compile(
+            r"\b(?:I|we|you|they|people|he|she)(?:'d| would| do)?\s+"
+            r"(?:think|thought|believe|suspect|guess|expect|expected|assume|feel"
+            r"|argue|doubt|reckon)\b|\bin my view\b|\bas far as I can (?:see|tell)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "귀속",
+        re.compile(
+            r"\b(?:according to|on (?:this|that|their|his|her|my) view"
+            r"|in (?:their|his|her) view|as \w+ puts it)\b"
+            r"|\b(?:argu|claim|convinc|persuad|insist|contend)\w*\b[^.;:]{0,80}?\bthat\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "추측 부사",
+        re.compile(
+            r"\b(?:probably|presumably|perhaps|maybe|likely|arguably|apparently"
+            r"|seemingly|supposedly|possibly)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "정도 부사",
+        re.compile(
+            r"\b(?:woefully|entirely|fairly|somewhat|slightly|heavily|mostly"
+            r"|largely|barely|hardly|almost|nearly|quite)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "부정과 초점",
+        re.compile(
+            r"\bnot\b[^.;:]{0,60}?\bbecause\b|\b(?:not|n't) (?:just|only|merely|simply)\b",
+            re.IGNORECASE,
+        ),
+    ),
+)
+# 문장 안의 쌍점은 뒤 절이 앞 절의 이유나 내용이라는 관계를 담는다.
+# 줄 첫머리의 라벨(`Cost: ...`)은 관계가 아니므로 앞에 낱말이 넉넉할 때만 센다.
+# 문장 앞 조건절은 한국어에서도 앞에 남아 문장을 나눠도 잘리지 않는다.
+# 그래서 조건은 문장 중간에 나올 때만 센다.
+LEADING_CONDITION = re.compile(
+    r"^\W*(?:even\s+)?(?:if|unless|provided that|assuming)\b", re.IGNORECASE
+)
+MID_COLON = re.compile(r"(?<=[A-Za-z)\"'”’]): (?=\S)")
+COLON_MIN_LEAD = 25
+
+
+def _has_frame(name: str, pattern: re.Pattern[str], sentence: str) -> bool:
+    if name != "조건":
+        return pattern.search(sentence) is not None
+    lead = LEADING_CONDITION.match(sentence)
+    return pattern.search(sentence, lead.end() if lead else 0) is not None
+
+
+def source_frames(text: str) -> list[Finding]:
+    """원문에서 틀이 걸린 문장. 문장 하나가 한 건이고 걸린 틀을 모두 적는다."""
+    findings: list[Finding] = []
+    for number, masked in enumerate(mask(text).split("\n"), start=1):
+        if masked.lstrip().startswith("#"):
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+", masked):
+            found = [
+                name for name, pattern in FRAMES if _has_frame(name, pattern, sentence)
+            ]
+            colon = MID_COLON.search(sentence)
+            if colon and len(sentence[: colon.start()].strip()) >= COLON_MIN_LEAD:
+                found.append("쌍점")
+            if found:
+                plain = " ".join(sentence.split())
+                excerpt = plain if len(plain) <= 70 else f"{plain[:70]}…"
+                findings.append(Finding(", ".join(found), number, excerpt))
+    return findings
+
+
 def comma_budget(translated: str, source: str) -> tuple[int, int]:
     """번역본과 원문의 쉼표 수를 센다. 번역본이 더 많으면 다시 살필 신호다."""
     return mask(translated).count(","), mask(source).count(",")
@@ -246,17 +341,23 @@ def report(translated: str, source: str) -> str:
     findings = scan(translated) + long_sentences(translated)
     if not findings:
         lines.append("걸린 자리 없음")
-        return "\n".join(lines)
+    else:
+        for category in (*(name for name, _ in PATTERNS), "긴 문장"):
+            hits = [f for f in findings if f.category == category]
+            if not hits:
+                continue
+            lines.append(f"{category} {len(hits)}건")
+            lines.extend(f"  L{f.line}  {f.excerpt}" for f in hits)
+            lines.append("")
+        lines.append("모두 후보다. 어문 규범이 요구하는 자리인지 원문과 함께 판정한다.")
 
-    for category in (*(name for name, _ in PATTERNS), "긴 문장"):
-        hits = [f for f in findings if f.category == category]
-        if not hits:
-            continue
-        lines.append(f"{category} {len(hits)}건")
-        lines.extend(f"  L{f.line}  {f.excerpt}" for f in hits)
-        lines.append("")
-
-    lines.append("모두 후보다. 어문 규범이 요구하는 자리인지 원문과 함께 판정한다.")
+    frames = source_frames(source)
+    if frames:
+        lines += [
+            "",
+            f"원문의 틀 {len(frames)}문장 (Step 9 대조 목록. 번역문에서 고칠 후보가 아니다)",
+        ]
+        lines.extend(f"  원문 L{f.line}  [{f.category}] {f.excerpt}" for f in frames)
     return "\n".join(lines)
 
 
