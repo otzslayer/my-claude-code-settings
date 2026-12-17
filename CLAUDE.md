@@ -10,6 +10,10 @@ When a relevant skill exists, call the `Skill` tool **before proceeding**. Avail
 YAGNI. Touch only what's needed. Tests pass = Done. Priority: **Testability → Readability → Consistency → Simplicity → Reversibility**
 See `~/.claude/rules/karpathy-principles.md` for full detail.
 
+## Response Language
+
+Write every user-visible sentence in Korean: final reports, questions, and the short progress lines between tool calls ("다음은 …를 고칩니다"). Code identifiers, commands, paths and quoted output keep their original form. The progress lines are where English slips in, so check them before each tool call.
+
 ## Tool Calls
 
 When a tool call parameter contains non-ASCII text (Korean, CJK, accented Latin, emoji), emit it as literal UTF-8. Never rewrite it as `\uXXXX` unicode escapes.
