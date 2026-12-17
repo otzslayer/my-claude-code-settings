@@ -266,3 +266,37 @@ def test_report_lists_source_frames_for_the_fidelity_check() -> None:
     report = prescan.report("값이 낮아진다.", source="I think it falls.")
     assert "원문의 틀 1문장" in report
     assert "원문 L1" in report
+
+
+def intensifiers(text: str) -> list[str]:
+    return [f.excerpt for f in prescan.intensifiers(text)]
+
+
+def test_intensifier_is_listed_once_per_line() -> None:
+    hits = prescan.intensifiers("잘되길 바라고 있을 뿐입니다. 정말 곤란합니다.\n")
+    assert [(f.category, f.line) for f in hits] == [("강조어", 1), ("강조어", 1)]
+
+
+def test_each_intensifier_word_is_caught() -> None:
+    text = (
+        "확인할 필요조차 느끼지 않습니다.\n"
+        "절대로 하지 않습니다.\n"
+        "결코 쉽지 않습니다.\n"
+        "한 번도 읽지 않았습니다.\n"
+        "충분히 빠릅니다.\n"
+    )
+    assert len(intensifiers(text)) == 5
+
+
+def test_not_only_is_not_an_intensifier() -> None:
+    assert intensifiers("속도뿐만 아니라 비용도 줄었습니다.\n") == []
+
+
+def test_intensifiers_skip_code() -> None:
+    assert intensifiers("```\n정말 = 1\n```\n`뿐`을 씁니다.\n") == []
+
+
+def test_report_lists_intensifiers_for_the_fidelity_check() -> None:
+    out = prescan.report("이것뿐입니다.\n", "That's all.\n")
+    assert "번역문의 강조어 1곳" in out
+    assert "L1" in out

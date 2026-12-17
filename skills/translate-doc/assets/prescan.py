@@ -294,6 +294,22 @@ def source_frames(text: str) -> list[Finding]:
     return findings
 
 
+# 원문에 대응하는 말 없이 번역에서 붙기 쉬운 강조어. Step 9 세기 대조 목록이다.
+# '뿐만'(not only)은 원문의 구조에서 오는 경우가 많아 뺀다.
+INTENSIFIER = re.compile(r"뿐(?!만)|정말|조차|절대로|결코|한 번도|충분히")
+
+
+def intensifiers(text: str) -> list[Finding]:
+    """번역문에서 강조어가 나온 자리. 원문에 대응하는 말이 있는지는 사람이 본다."""
+    raw_lines = text.split("\n")
+    masked_lines = mask(text).split("\n")
+    return [
+        Finding("강조어", number, _excerpt(raw, match.start(), match.end()))
+        for number, (raw, masked) in enumerate(zip(raw_lines, masked_lines), start=1)
+        for match in INTENSIFIER.finditer(masked)
+    ]
+
+
 def comma_budget(translated: str, source: str) -> tuple[int, int]:
     """번역본과 원문의 쉼표 수를 센다. 번역본이 더 많으면 다시 살필 신호다."""
     return mask(translated).count(","), mask(source).count(",")
@@ -358,6 +374,14 @@ def report(translated: str, source: str) -> str:
             f"원문의 틀 {len(frames)}문장 (Step 9 대조 목록. 번역문에서 고칠 후보가 아니다)",
         ]
         lines.extend(f"  원문 L{f.line}  [{f.category}] {f.excerpt}" for f in frames)
+
+    boosts = intensifiers(translated)
+    if boosts:
+        lines += [
+            "",
+            f"번역문의 강조어 {len(boosts)}곳 (Step 9 세기 대조 목록. 원문에 대응하는 말이 없으면 뺀다)",
+        ]
+        lines.extend(f"  L{f.line}  {f.excerpt}" for f in boosts)
     return "\n".join(lines)
 
 
