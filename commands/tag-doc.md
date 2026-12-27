@@ -1,14 +1,14 @@
 ---
 description: Add English technical tags to a markdown document's frontmatter in place (pre-step to /translate-doc)
 argument-hint: <input_file>
-allowed-tools: Read, Write, Edit
+allowed-tools: Read, Write, Edit, Bash(~/.claude/skills/link-notes/scripts/link_notes.py tags)
 ---
 
 # tag-doc
 
 Add technical tags to an English markdown document's YAML frontmatter, **in place**. Tag
 generation is performed by **you (Claude)** in this session — no external API call, no
-database, no Obsidian vault access. This is the pre-step to `/translate-doc`: tags written
+database. The vault is read only for its existing tag list. This is the pre-step to `/translate-doc`: tags written
 here are preserved verbatim by translate-doc and inherited by the Korean output.
 
 ## Arguments
@@ -23,12 +23,14 @@ If no input file is provided or the path does not exist, stop and tell the user 
 ## Assets
 
 - Tag rules: `~/.claude/tag-doc-assets/tag-rules.md`
+- Merged tags: `~/.claude/tag-doc-assets/tag-aliases.json` (retired tag → surviving tag)
 
 ## Workflow
 
 ### Step 1 — Load
 1. `Read` the input file.
 2. `Read` the tag rules file (`~/.claude/tag-doc-assets/tag-rules.md`) and internalize every section.
+3. `Read` the merged tags file (`~/.claude/tag-doc-assets/tag-aliases.json`).
 
 ### Step 2 — Resolve the title signal
 The title is the strongest tag signal. Resolve it in this order:
@@ -40,10 +42,10 @@ The title is the strongest tag signal. Resolve it in this order:
 Apply every rule in `tag-rules.md`:
 - Extract title entities first, then named entities/techniques, tools, disciplines.
 - English lowercase-hyphen tags.
-- **No fixed count cap** — include every concept that genuinely represents the document.
-- Apply the exclusion rules and the generic-tag filter. No-redundancy and compound rules are
-  what keep the set tight now that there is no numeric cap: never emit both a parent and a
-  close child, never combine adjective+noun.
+- **At most 5 tags**, chosen from the vault's existing tags first (see "Coverage" in the rules).
+- Replace every retired tag with its surviving tag (see "Merged tags" in the rules).
+- Apply the exclusion rules and the generic-tag filter. Never emit both a parent and a close
+  child, never combine adjective+noun.
 
 ### Step 4 — Merge into frontmatter
 Determine the frontmatter case and act:
@@ -93,11 +95,11 @@ Print one concise block:
 Do not print the document contents.
 
 ## Hard rules
-- Tag generation is in-session. Never call an external API, a database, or scan an Obsidian vault.
+- Tag generation is in-session. Never call an external API or a database. Read the vault only through `link_notes.py tags`.
 - Edit the input file **in place**. Never write a `_tagged` copy.
 - Never fabricate a `title`; the only frontmatter fields this command writes are `tags` and `auto_tagged`.
 - Preserve every existing frontmatter field and every existing tag verbatim.
 - Always stamp `auto_tagged: true` on completion; do not add any other field beyond `tags`.
 - Do not modify the document body — only the frontmatter `tags` field and the `auto_tagged` marker.
 - Tags are English lowercase-hyphen, even though the document will be translated to Korean.
-- No fixed cap on tag count; the exclusion + no-redundancy + generic filter bound the set.
+- Add new tags only while the total is below 5. Existing tags stay even when they already exceed 5.

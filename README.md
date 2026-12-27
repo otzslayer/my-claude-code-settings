@@ -31,8 +31,9 @@ bash ~/.claude/scripts/install.sh
 | `CLAUDE.md` | 전역 개발 지침: 작업 순서, 스킬 호출 규칙, 범위 확인, `TODO.md` 관리 |
 | `rules/` | 행동 규칙 4종 (아래 "규칙 파일 계층") |
 | `output-styles/korean.md` | 한국어 출력 스타일 |
-| `skills/` | 직접 만든 스킬 9종 |
+| `skills/` | 직접 만든 스킬 11종 |
 | `commands/` | Obsidian 노트용 슬래시 커맨드 3종 |
+| `tag-doc-assets/` | `/tag-doc`의 태그 규칙과, `/link-notes`, `/tidy-tags`도 함께 읽는 태그 병합 규칙(`tag-aliases.json`) |
 | `hooks/` | 훅 스크립트 4종 |
 | `agents/` | 서브에이전트 정의 14종 |
 | `scripts/` | 설치기, `settings.json` 필터, 메모리 seed 동기화 |
@@ -51,12 +52,16 @@ bash ~/.claude/scripts/install.sh
 | `python-architecture` | Python 프로젝트의 레이어드 구조와 의존 방향 |
 | `fastapi-project-structure` | FastAPI 프로젝트 스캐폴딩 템플릿 |
 | `editorial-flow-diagram` | 흐름도를 엔지니어링 블로그 스타일의 PNG나 SVG로 다시 그림 |
+| `link-notes` | Obsidian 볼트의 새 노트에 상위 주제, 관련 노트, 태그를 제안하고 승인받은 것만 frontmatter에 기록함. `/link-notes`로만 실행됨 |
+| `tidy-tags` | 볼트의 태그 현황을 재고 승인받은 병합과 제거만 기록한 뒤 병합 규칙을 저장함. `/tidy-tags`로만 실행됨 |
+
+`link-notes`와 `tidy-tags`, `/tag-doc`은 `skills/link-notes/scripts/link_notes.py`를 함께 씁니다. 이 스크립트에는 볼트와 기록 폴더의 경로가 이 머신 기준으로 적혀 있으므로 다른 머신에서는 `VAULT`와 `LOG_DIR`을 고쳐야 합니다.
 
 ### 커맨드와 훅
 
 | 이름 | 종류 | 하는 일 |
 |---|---|---|
-| `/tag-doc` | 커맨드 | 마크다운 frontmatter에 영어 기술 태그를 붙임. `/translate-doc`의 앞 단계 |
+| `/tag-doc` | 커맨드 | 마크다운 frontmatter에 영어 기술 태그를 5개까지 붙임. 볼트의 기존 태그에서 먼저 고르고 병합 규칙을 적용함. `/translate-doc`의 앞 단계 |
 | `/banner-doc` | 커맨드 | 퍼블릭 도메인 역사 이미지를 찾아 Pixel Banner frontmatter에 기록함 |
 | `/add-banner-from-unsplash` | 커맨드 | Unsplash 사진 세 장 가운데 하나를 고르게 해 Pixel Banner frontmatter에 기록함 |
 | `mattpocock-flow.sh` | `UserPromptSubmit` 훅 | 플로우 명령을 치면 세션당 한 번 정지 규칙과 단계 안내를 주입함 |

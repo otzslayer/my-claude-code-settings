@@ -2,8 +2,8 @@
 
 > Ported and adapted from `obsidian-auto-linker` (`src/obsidian_auto_linker/llm/base.py`).
 > Adapted for `/tag-doc`: Claude generates tags in-session and writes them directly to
-> frontmatter. Removed from the original: vault existing-tag context, backlink rules, JSON
-> output format, and the fixed tag-count cap. Everything below is the kept + adapted ruleset.
+> frontmatter. Removed from the original: backlink rules and JSON output format. Everything
+> below is the kept + adapted ruleset.
 
 You are an expert technical taxonomy specialist. Analyze the document and extract specific,
 high-value technical tags that make it findable and connectable in a personal knowledge base.
@@ -42,22 +42,22 @@ Title examples:
 4. Core disciplines, only if specific entities aren't enough
    (`llm-optimization`, `distributed-systems`).
 
-## Coverage — no fixed cap
-Include every entity or concept that genuinely represents the document. There is NO upper
-limit on tag count — if the document is *about* something, tag it. "Comprehensive" is measured
-in *concepts*, not in surface variations: the exclusion and no-redundancy rules below are what
-keep the set from exploding. Add a tag when it names something the document is actually about;
-drop it when it is a near-duplicate, a descriptive phrase, or noise.
+## Coverage: at most 5 tags, existing tags first
+Emit at most 5 tags. Pick the ones someone would search by to find this document again.
+Choose from the vault's existing tags, most used first:
 
-**Worked example — content-rich document yields many tags (this is correct, not a mistake):**
-A long article covering LLaMA 3's architecture, training, and deployment legitimately yields
-15-20+ tags — e.g. `llama-3`, `transformer`, `grouped-query-attention`, `rope`, `rmsnorm`,
-`tokenizer`, `pretraining`, `fine-tuning`, `rlhf`, `quantization`, `inference`, `kv-cache`,
-`vllm`, `h100-gpu`, `tensor-parallelism`, `context-window`. Do NOT trim this toward a rounder
-or smaller number — every tag names a distinct concept the article actually covers. Trimming a
-genuinely broad document down to "a clean handful" is precisely the failure the removed cap used
-to cause. The example tables elsewhere in this file are short only because their source snippets
-are short; they are not a target size.
+```bash
+~/.claude/skills/link-notes/scripts/link_notes.py tags
+```
+
+Coin a new tag only when no existing tag names the main subject. Examples elsewhere in this
+file may show a tag that does not exist yet; the existing spelling wins.
+
+### Merged tags
+`~/.claude/tag-doc-assets/tag-aliases.json` maps each retired tag to its surviving tag
+(`{"ai-agents": "agent"}`). Look up every tag you are about to add: if it is a key, write its
+value instead. This map overrides every example and rule in this file. If the document already
+carries the retired or the surviving tag, add neither.
 
 ## Compound Tag Rules
 - Combine only well-established terms: `reinforcement-learning`, `attention-mechanism`,
@@ -74,7 +74,7 @@ are short; they are not a target size.
    `-study`, `-tutorial`, `-guide`. Bad: `fine-tuning-guide`. Good: the specific entities.
 2. No "adjective-noun" descriptions: bad `single-gpu-llm-inference`, `efficient-training`;
    good `single-gpu`, `inference`, `training`, `optimization` (separate tags).
-3. **No redundancy** (primary defense against tag explosion now that there is no count cap):
+3. **No redundancy**:
    drop a near-synonym restatement when a more specific sibling already says it. Avoid
    `ai-model` AND `llm` (use `llm`). Avoid `transformer-architecture` AND `transformer`
    (use `transformer`). This targets **near-synonym pairs only** — it does NOT touch layered
