@@ -77,7 +77,7 @@ CRITICAL: Idioms must be adapted to Korean sensibilities, not translated literal
 
 ### Tone and Voice
 - **Body text**: 합니다체 (~합니다, ~입니다) is the base for explanation and analysis. Do not use plain 한다체 ("복잡성이 커진다").
-  - **`-세요` and `-요` are allowed** and follow the mood of the piece. A guide or advice piece that talks to the reader takes `-세요` for its imperatives; a dry reference or argument does not. Decide once per document by R17 in `references/rules.md`.
+  - **`-세요` and `-요` are allowed** and follow the mood of the piece. A guide or advice piece that talks to the reader takes `-세요` for its imperatives; a dry reference or argument does not. Decide once per document by R17 in `references/rules.md`. In reader-facing pieces and first-person essays, do not end every sentence in `-습니다`: mix in `-죠`, `-거든요`, `-네요` where R17 allows.
   - **Scope**: this rule governs prose sentences. It does NOT force a verb onto source fragments that carry no finite verb — noun-phrase bullets, headings, table cells, labels. Those stay noun phrases in Korean. See R6 in `references/rules.md`.
   - **Consistency**: sentences doing the same job (imperative headings, the matching key points, advice in the body) share one ending.
   - **Rhetorical questions**: end them in `~ㄹ까요?` (`어떻게 일해야 효과적일까요?`). Do NOT use `~습니까?`/`~ㅂ니까?` for a rhetorical question — it reads as interrogation. Reserve those for questions actually addressed to a listener inside a quote.
