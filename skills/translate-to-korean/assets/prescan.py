@@ -5,7 +5,7 @@
 정규식으로 셀 수 있는 것만 맡는다. 원문과 구조 개수도 비교한다.
 
 **결과는 후보일 뿐 판정이 아니다.** 특히 쉼표는 어문 규범이 요구하는 자리
-(references/rules.md R2의 (e))가 있어 걸린 것을 그대로 지우면 문장이 잘못
+(references/check.md의 "쉼표")가 있어 걸린 것을 그대로 지우면 문장이 잘못
 읽힌다. 지울지는 원문과 문맥을 든 번역자가 정한다.
 
 검사 대상은 산문 본문뿐이다. frontmatter, 코드 블록, 인라인 코드, URL은
@@ -79,7 +79,7 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "번역투 조사구",
         re.compile(
             r"(?:를 통해|을 통해|에 대해|에 대한|에 의해|되어[지집진졌]"
-            r"|함으로써|에 있어|에 기반하여|와 관련하여|과 관련하여)"
+            r"|에 있어|에 기반하여|와 관련하여|과 관련하여)"
         ),
     ),
     ("별칭 없는 위키링크", re.compile(r"(?<=[^\s\-*+])\s*\[\[#[^\]|]+\]\]")),
@@ -94,12 +94,18 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     ("수행, 진행 서술어", re.compile(r"[을를] (?:수행|진행)(?:하|합|했)")),
+    ("-게 되다", re.compile(r"[가-힣]게 (?:됩니다|된다|되었|됐|되죠)")),
     ("만약", re.compile(r"(?<![가-힣])만약")),
     (
         "문장 앞 접속어",
         re.compile(r"(?:^|(?<=[.!?]\s))(?:그러나|하지만|그리고|또한|한편|결국|즉) "),
     ),
     ("영어 병기", re.compile(r"[가-힣]\([a-z][A-Za-z ]*\)")),
+    (
+        "문장 뒤 쌍점과 쌍반점",
+        re.compile(r"(?:니다|[세네해어아예]요|죠|까)(?:\*\*)?:(?=\s|$)|(?<=[가-힣]);"),
+    ),
+    ("한글 없는 제목", re.compile(r"^#{1,6} (?=[^가-힣]*[A-Za-z])[^가-힣]*$")),
 )
 
 LONG_SENTENCE = 90
@@ -175,15 +181,39 @@ def _scan_line(number: int, raw: str, masked: str) -> list[Finding]:
     return findings
 
 
+# 병기는 처음 나올 때 한 번만 한다(references/terminology.md). 대소문자를 가리지
+# 않고 같은 원어가 두 번째로 나온 곳부터 잡는다.
+GLOSS = re.compile(r"[가-힣A-Za-z*]\(([A-Za-z][A-Za-z0-9 .-]+)\)")
+REPEATED_GLOSS = "되풀이한 영어 병기"
+
+
+def _repeated_glosses(raw_lines: list[str], masked_lines: list[str]) -> list[Finding]:
+    seen: set[str] = set()
+    findings: list[Finding] = []
+    for number, (raw, masked) in enumerate(zip(raw_lines, masked_lines), start=1):
+        for match in GLOSS.finditer(masked):
+            gloss = match.group(1).lower()
+            if gloss in seen:
+                excerpt = _excerpt(raw, match.start(), match.end())
+                findings.append(Finding(REPEATED_GLOSS, number, excerpt))
+            seen.add(gloss)
+    return findings
+
+
 def scan(text: str) -> list[Finding]:
-    """산문 본문에서 후보를 뽑는다. 겹치는 자리는 우선순위가 높은 하나만 남는다."""
+    """산문 본문에서 후보를 뽑는다.
+
+    `PATTERNS`끼리 겹치는 자리는 우선순위가 높은 하나만 남는다. 되풀이한 병기는
+    문서 전체를 봐야 알 수 있어 따로 세므로 `영어 병기`와 함께 나올 수 있다.
+    """
     raw_lines = text.split("\n")
     masked_lines = mask(text).split("\n")
-    return [
+    findings = [
         finding
         for number, (raw, masked) in enumerate(zip(raw_lines, masked_lines), start=1)
         for finding in _scan_line(number, raw, masked)
     ]
+    return findings + _repeated_glosses(raw_lines, masked_lines)
 
 
 def long_sentences(text: str) -> list[Finding]:
@@ -200,9 +230,9 @@ def long_sentences(text: str) -> list[Finding]:
 
 
 # 원문에서 여러 절에 걸치는 틀. 번역에서 문장을 나누거나 합치면 틀이 한쪽
-# 문장에만 남거나 넓어져 확신의 정도와 말한 사람이 바뀐다(rules.md R24).
-# 낱말 목록이 아니라 문장 목록을 내는 까닭은 Step 9가 그 문장의 번역 전체를
-# 보게 하려는 데 있다.
+# 문장에만 남거나 넓어져 확신의 정도와 말한 사람이 바뀐다.
+# 낱말 목록이 아니라 문장 목록을 내는 까닭은 원문 대조에서 그 문장의 번역
+# 전체를 보게 하려는 데 있다.
 FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "가정",
@@ -219,7 +249,9 @@ FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\b(?:I|we|you|they|people|he|she)(?:'d| would| do)?\s+"
             r"(?:think|thought|believe|suspect|guess|expect|expected|assume|feel"
-            r"|argue|doubt|reckon)\b|\bin my view\b|\bas far as I can (?:see|tell)\b",
+            r"|argue|doubt|reckon)\b|\bin my view\b|\bas far as I can (?:see|tell)\b"
+            # 주어가 명사여도 남의 믿음이다. 놓치면 저자의 서술로 바뀐다.
+            r"|(?<!\bto )\b(?:thinks?|believe[sd]?|assume[sd]?)\b",
             re.IGNORECASE,
         ),
     ),
@@ -237,6 +269,24 @@ FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\b(?:probably|presumably|perhaps|maybe|likely|arguably|apparently"
             r"|seemingly|supposedly|possibly)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    # 이 두 묶음은 LLM 평가자가 자주 놓친 약한 변화("듯하다", "때로는")를 잡는다.
+    (
+        "가능성",
+        re.compile(
+            r"\b(?:may(?! \d)|might|could(?:n['’]t)?|seems?|seemed"
+            r"|appears? (?:to|that)|appeared (?:to|that)"
+            r"|tends? to|tended to|suggests?|suggested)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "빈도와 범위",
+        re.compile(
+            r"\b(?:sometimes|often|usually|typically|generally|rarely|seldom"
+            r"|most|only|at least|at most|roughly|approximately|up to)\b",
             re.IGNORECASE,
         ),
     ),
@@ -294,7 +344,7 @@ def source_frames(text: str) -> list[Finding]:
     return findings
 
 
-# 원문에 대응하는 말 없이 번역에서 붙기 쉬운 강조어. Step 9 세기 대조 목록이다.
+# 원문에 대응하는 말 없이 번역에서 붙기 쉬운 강조어. 원문 대조에서 쓴다.
 # '뿐만'(not only)은 원문의 구조에서 오는 경우가 많아 뺀다.
 INTENSIFIER = re.compile(r"뿐(?!만)|정말|조차|절대로|결코|한 번도|충분히")
 
@@ -358,20 +408,22 @@ def report(translated: str, source: str) -> str:
     if not findings:
         lines.append("걸린 자리 없음")
     else:
-        for category in (*(name for name, _ in PATTERNS), "긴 문장"):
+        for category in (*(name for name, _ in PATTERNS), REPEATED_GLOSS, "긴 문장"):
             hits = [f for f in findings if f.category == category]
             if not hits:
                 continue
             lines.append(f"{category} {len(hits)}건")
             lines.extend(f"  L{f.line}  {f.excerpt}" for f in hits)
             lines.append("")
-        lines.append("모두 후보다. 어문 규범이 요구하는 자리인지 원문과 함께 판정한다.")
+        lines.append(
+            "모두 후보다. 원문과 함께 보고 고칠지 정한다. 건수는 품질 점수가 아니다."
+        )
 
     frames = source_frames(source)
     if frames:
         lines += [
             "",
-            f"원문의 틀 {len(frames)}문장 (Step 9 대조 목록. 번역문에서 고칠 후보가 아니다)",
+            f"원문의 틀 {len(frames)}문장 (원문 대조 목록. 번역문에서 고칠 후보가 아니다)",
         ]
         lines.extend(f"  원문 L{f.line}  [{f.category}] {f.excerpt}" for f in frames)
 
@@ -379,7 +431,7 @@ def report(translated: str, source: str) -> str:
     if boosts:
         lines += [
             "",
-            f"번역문의 강조어 {len(boosts)}곳 (Step 9 세기 대조 목록. 원문에 대응하는 말이 없으면 뺀다)",
+            f"번역문의 강조어 {len(boosts)}곳 (원문 대조 목록. 원문에 대응하는 말이 없으면 뺀다)",
         ]
         lines.extend(f"  L{f.line}  {f.excerpt}" for f in boosts)
     return "\n".join(lines)

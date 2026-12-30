@@ -1,8 +1,8 @@
 # add-historical-banner 검색과 감별의 SSOT
 
 > 커맨드(`commands/add-historical-banner.md`)가 매 실행에 이 파일을 읽는다. 컨셉 도출, 호출 레시피,
-> 중복 배제, 감별 휴리스틱, 쓰기 안전이 여기에 있다. tag-note와 tag-rules, translate-to-korean과
-> translationese-patterns의 분리 구조와 같다.
+> 중복 배제, 감별 휴리스틱, 쓰기 안전이 여기에 있다. tag-note와 tag-rules의
+> 분리 구조와 같다.
 >
 > **`add-historical-banner-assets/sources-and-fields.md`를 읽어야 할 때가 셋 있다.**
 >

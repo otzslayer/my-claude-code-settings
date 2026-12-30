@@ -300,3 +300,104 @@ def test_report_lists_intensifiers_for_the_fidelity_check() -> None:
     out = prescan.report("이것뿐입니다.\n", "That's all.\n")
     assert "번역문의 강조어 1곳" in out
     assert "L1" in out
+
+
+def test_hamurosseo_is_not_a_candidate() -> None:
+    assert cats("정렬함으로써 빨라집니다.") == []
+
+
+def test_repeated_gloss_is_flagged_from_the_second_time() -> None:
+    text = "정상 경로(happy path)를 봅니다.\n\n정상 경로(happy path)는 짧습니다.\n"
+    hits = [f for f in prescan.scan(text) if f.category == "되풀이한 영어 병기"]
+    assert [f.line for f in hits] == [3]
+
+
+def test_repeated_uppercase_gloss_is_flagged() -> None:
+    text = "서비스 수준 목표(SLO)를 정합니다. 서비스 수준 목표(SLO)를 봅니다.\n"
+    assert "되풀이한 영어 병기" in cats(text)
+
+
+def test_different_glosses_are_not_repeats() -> None:
+    text = "정상 경로(happy path)와 기준 저장소(system of record)입니다.\n"
+    assert "되풀이한 영어 병기" not in cats(text)
+
+
+def test_report_lists_repeated_glosses() -> None:
+    text = "정상 경로(happy path)입니다. 정상 경로(happy path)입니다.\n"
+    assert "되풀이한 영어 병기 1건" in prescan.report(text, source="A.")
+
+
+def test_untranslated_heading_is_flagged() -> None:
+    text = "# 시작\n\n## The Decision Tree\n\n본문입니다.\n"
+    hits = [f for f in prescan.scan(text) if f.category == "한글 없는 제목"]
+    assert [(f.line, f.excerpt) for f in hits] == [(3, "## The Decision Tree")]
+
+
+def test_code_comment_is_not_an_untranslated_heading() -> None:
+    assert "한글 없는 제목" not in cats("```bash\n# install first\n```\n")
+
+
+def test_colon_after_a_sentence_ending_is_flagged() -> None:
+    assert "문장 뒤 쌍점과 쌍반점" in cats("이유는 단순합니다: 캐시가 없습니다.")
+
+
+def test_semicolon_is_flagged() -> None:
+    assert "문장 뒤 쌍점과 쌍반점" in cats("값은 큽니다; 비용도 큽니다.")
+
+
+def test_label_colon_is_not_flagged() -> None:
+    assert cats("- **비용**: 요청마다 냅니다.\n- 비용: 요청마다 냅니다.") == []
+
+
+def test_weak_certainty_words_are_listed() -> None:
+    assert frames("The cache may help.") == ["가능성"]
+    assert frames("Latency seems to drop.") == ["가능성"]
+    assert frames("Small teams tend to skip this.") == ["가능성"]
+
+
+def test_frequency_and_scope_words_are_listed() -> None:
+    assert frames("The job sometimes stalls.") == ["빈도와 범위"]
+    assert frames("Only two teams use it.") == ["빈도와 범위"]
+    assert frames("The gap was at least 3%.") == ["빈도와 범위"]
+
+
+def test_noun_label_ending_like_a_sentence_is_not_flagged() -> None:
+    assert cats("- 필요: 토큰\n- 중요: 먼저 읽습니다.\n개요:\n") == []
+
+
+def test_colon_after_a_bold_sentence_is_flagged() -> None:
+    assert "문장 뒤 쌍점과 쌍반점" in cats("**이유는 단순합니다**: 캐시가 없습니다.")
+
+
+def test_repeated_gloss_after_latin_bold_or_with_digits_is_flagged() -> None:
+    for gloss in (
+        "SLO(Service Level Objective)",
+        "**경로**(happy path)",
+        "모델(GPT-4)",
+    ):
+        assert "되풀이한 영어 병기" in cats(f"{gloss}입니다. {gloss}입니다.")
+
+
+def test_function_call_is_not_a_gloss() -> None:
+    assert "되풀이한 영어 병기" not in cats("값(x)입니다. 값(x)입니다.")
+
+
+def test_month_of_may_is_not_a_certainty_word() -> None:
+    assert frames("We shipped it in May 2024.") == []
+
+
+def test_negated_and_impersonal_certainty_words_are_listed() -> None:
+    assert frames("It appears that the cache is cold.") == ["가능성"]
+    assert frames("We couldn't reproduce it.") == ["가능성"]
+
+
+def test_belief_of_someone_else_is_listed() -> None:
+    assert frames("The auditor believed two things about the log.") == ["인식 동사"]
+    assert frames("Our tools assume the disk is empty.") == ["인식 동사"]
+    assert frames("Some change that reviewers think is risky.") == ["인식 동사"]
+
+
+def test_become_ending_is_flagged() -> None:
+    assert "-게 되다" in cats("아침마다 로그를 열어 보게 됩니다.")
+    assert "-게 되다" in cats("그때부터 테스트를 쓰게 됐습니다.")
+    assert "-게 되다" not in cats("그렇게 되돌리면 안전합니다.")
