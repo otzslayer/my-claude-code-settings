@@ -56,6 +56,7 @@
 !/skills/write-korean-docstring/
 !/skills/python-coding-style/
 !/skills/translate-to-korean/
+!/skills/translate-to-korean-next/
 !/skills/draw-flow-diagram/
 !/skills/link-notes/
 !/skills/tidy-tags/
@@ -67,6 +68,9 @@
 !/skills/translate-to-korean/assets/*.md
 !/skills/translate-to-korean/assets/*.py
 !/skills/translate-to-korean/assets/testdata/
+# translate-to-korean-next는 재개편 실험판. 캐시와 바이트코드는 생성물 → 재무시
+/skills/translate-to-korean-next/**/.ruff_cache/
+/skills/translate-to-korean-next/**/__pycache__/
 # SKILL.md 백업본은 생성물 → 재무시 (디렉토리 opt-in 뒤에 와야 적용됨)
 /skills/fastapi-project-structure/SKILL.md.bak
 # draw-flow-diagram의 캐시와 바이트코드는 생성물 → 재무시
