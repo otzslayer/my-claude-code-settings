@@ -389,3 +389,15 @@ def test_month_of_may_is_not_a_certainty_word() -> None:
 def test_negated_and_impersonal_certainty_words_are_listed() -> None:
     assert frames("It appears that the cache is cold.") == ["가능성"]
     assert frames("We couldn't reproduce it.") == ["가능성"]
+
+
+def test_belief_of_someone_else_is_listed() -> None:
+    assert frames("The auditor believed two things about the log.") == ["인식 동사"]
+    assert frames("Our tools assume the disk is empty.") == ["인식 동사"]
+    assert frames("Some change that reviewers think is risky.") == ["인식 동사"]
+
+
+def test_become_ending_is_flagged() -> None:
+    assert "-게 되다" in cats("아침마다 로그를 열어 보게 됩니다.")
+    assert "-게 되다" in cats("그때부터 테스트를 쓰게 됐습니다.")
+    assert "-게 되다" not in cats("그렇게 되돌리면 안전합니다.")

@@ -25,7 +25,7 @@ disable-model-invocation: true
 - 입력 파일, `<skill>/references/principles.md`, `<skill>/references/terminology.md`를 `Read`
 - 용어 후보 조회: `python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py lookup <input_file>`
 
-`references/check.md`는 초벌을 저장한 뒤에 읽는다. 번역하는 동안에는 원칙과 예문만 곁에 둔다.
+`references/check.md`는 초벌을 저장한 뒤에 읽는다. 번역하는 동안에는 원칙과 글 갈래의 문서만 곁에 둔다.
 
 조회 결과는 후보다. `terminology.md`의 "사용자 지정과 메모장"에 따라 채택하거나 버린다. 어형이 달라 놓친 표기는 `lookup --term <표기>`로 따로 묻는다.
 
@@ -34,9 +34,12 @@ disable-model-invocation: true
 원문을 끝까지 읽고 `<scratch>/brief.md`에 짧게 적는다.
 
 - **독자와 목적**: 누가 왜 읽는 글인가
+- **글 갈래**: `에세이`(저자가 겪은 일과 습관을 1인칭으로 말하는 글), `논객 글`(저자가 자기 의견을 내세워 독자를 설득하는 글), `그 밖의 글`(기술 글, 연구 글, 안내서, 참조 문서) 가운데 하나. 기술을 다뤄도 의견이나 경험이 중심이면 앞의 두 갈래이고, 1인칭이 나와도 방법이나 결과를 설명하는 글이면 `그 밖의 글`이다
 - **말투**: 저자가 독자에게 어떻게 말하는지 보고 한 줄로 정한다(예: `독자에게 말을 거는 안내 글. 권하는 문장은 '-세요'`). 어휘의 격식도 여기에 맞춘다
 - **효과가 걸린 대목**: 농담, 되풀이, 여운, 글 전체에 이어지는 비유, 독자에게 거는 말의 위치
-- **용어**: 새로 정했거나 후보에서 고른 기술 용어와 개념어
+- **용어**: 새로 정했거나 후보에서 고른 기술 용어와 개념어. 원문에 그 용어의 파생어(`un-`, `mis-`, `-ed`)가 나오면 `terminology.md`의 "설명하는 자리"대로 풀어 쓸 말도 함께 적는다(예: `grounding` 그라운딩, `ungrounded` 근거 없는)
+
+번역하기 전에 글 갈래에 맞는 문서 하나를 `Read`한다. `에세이`와 `논객 글`은 `<skill>/references/essay.md`, `그 밖의 글`은 `<skill>/references/technical.md`다.
 
 ### 3. 번역하기
 
@@ -46,17 +49,17 @@ disable-model-invocation: true
 - `--output`이 없으면 원문을 먼저 `<scratch>/source.md`로 복사한다.
 - `Write`로 출력 파일에 번역문만 저장하고 곧바로 `<scratch>/draft.md`로 복사한다.
 
-### 4. 스스로 고치기
+### 4. 고쳐 쓰기
 
 ```bash
 python3 <skill>/assets/prescan.py <출력경로> --source <원문경로>
 ```
 
-`<원문경로>`는 입력 파일이다. 제자리에서 덮어썼으면 `<scratch>/source.md`를 쓴다. 스캐너를 돌리고 `<skill>/references/check.md`와 저장한 번역문을 `Read`한다. check.md 1부대로 **한 번** 고친다.
+`<원문경로>`는 입력 파일이다. 제자리에서 덮어썼으면 `<scratch>/source.md`를 쓴다. 스캐너를 돌리고 `<skill>/references/rewrite-worker.md`를 `Read`한 뒤 그 지침대로 워커에게 **한 번** 맡긴다.
 
 ### 5. 원문 대조
 
-check.md 2부대로 원문과 맞춰 보고 뜻이 어긋난 곳만 고친다.
+`<skill>/references/check.md`와 고친 번역문을 `Read`한다. check.md 2부대로 원문과 맞춰 보고 뜻이 어긋난 곳만 고친다. 워커의 "원문 대조 지적"도 함께 본다.
 
 ### 6. 메모장 기록
 
@@ -74,7 +77,7 @@ python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py record -
 ```
 ✓ Translated → <output_path>
   · 말투: <2단계에서 정한 한 줄>
-  · 고친 곳: 스스로 고치기 <n>, 원문 대조 <n>
+  · 고친 곳: 고쳐 쓰기 <n>, 원문 대조 <n>
   · 구조: <일치 | 어긋난 항목과 이유>
   · 메모장: 채택 <n>, 기록 <n>
 ```
@@ -88,7 +91,3 @@ python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py record -
 사용자가 번역어를 바꾸면 본문을 고치고 `terminology.md`의 같은 절에 따라 메모장에 남긴다.
 
 도중에 멈춰야 하면 어디까지 했고 무엇이 남았는지 알린다.
-
-## 실험용 문서
-
-`references/rewrite-worker.md`는 4단계를 고쳐 쓰기 워커로 바꾼 후보 C의 지침이다. 실행 지시가 이 파일을 지정했을 때만 읽는다.

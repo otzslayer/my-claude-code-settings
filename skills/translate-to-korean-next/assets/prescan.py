@@ -94,6 +94,7 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     ("수행, 진행 서술어", re.compile(r"[을를] (?:수행|진행)(?:하|합|했)")),
+    ("-게 되다", re.compile(r"[가-힣]게 (?:됩니다|된다|되었|됐|되죠)")),
     ("만약", re.compile(r"(?<![가-힣])만약")),
     (
         "문장 앞 접속어",
@@ -248,7 +249,9 @@ FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\b(?:I|we|you|they|people|he|she)(?:'d| would| do)?\s+"
             r"(?:think|thought|believe|suspect|guess|expect|expected|assume|feel"
-            r"|argue|doubt|reckon)\b|\bin my view\b|\bas far as I can (?:see|tell)\b",
+            r"|argue|doubt|reckon)\b|\bin my view\b|\bas far as I can (?:see|tell)\b"
+            # 주어가 명사여도 남의 믿음이다. 놓치면 저자의 서술로 바뀐다.
+            r"|(?<!\bto )\b(?:thinks?|believe[sd]?|assume[sd]?)\b",
             re.IGNORECASE,
         ),
     ),
