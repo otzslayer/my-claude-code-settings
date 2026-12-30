@@ -100,7 +100,10 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(r"(?:^|(?<=[.!?]\s))(?:그러나|하지만|그리고|또한|한편|결국|즉) "),
     ),
     ("영어 병기", re.compile(r"[가-힣]\([a-z][A-Za-z ]*\)")),
-    ("문장 뒤 쌍점과 쌍반점", re.compile(r"(?<=[다요죠까]):(?=\s|$)|(?<=[가-힣]);")),
+    (
+        "문장 뒤 쌍점과 쌍반점",
+        re.compile(r"(?:니다|[세네해어아예]요|죠|까)(?:\*\*)?:(?=\s|$)|(?<=[가-힣]);"),
+    ),
     ("한글 없는 제목", re.compile(r"^#{1,6} (?=[^가-힣]*[A-Za-z])[^가-힣]*$")),
 )
 
@@ -179,7 +182,7 @@ def _scan_line(number: int, raw: str, masked: str) -> list[Finding]:
 
 # 병기는 처음 나올 때 한 번만 한다(references/terminology.md). 대소문자를 가리지
 # 않고 같은 원어가 두 번째로 나온 곳부터 잡는다.
-GLOSS = re.compile(r"[가-힣]\(([A-Za-z][A-Za-z .-]*)\)")
+GLOSS = re.compile(r"[가-힣A-Za-z*]\(([A-Za-z][A-Za-z0-9 .-]+)\)")
 REPEATED_GLOSS = "되풀이한 영어 병기"
 
 
@@ -197,7 +200,11 @@ def _repeated_glosses(raw_lines: list[str], masked_lines: list[str]) -> list[Fin
 
 
 def scan(text: str) -> list[Finding]:
-    """산문 본문에서 후보를 뽑는다. 겹치는 자리는 우선순위가 높은 하나만 남는다."""
+    """산문 본문에서 후보를 뽑는다.
+
+    `PATTERNS`끼리 겹치는 자리는 우선순위가 높은 하나만 남는다. 되풀이한 병기는
+    문서 전체를 봐야 알 수 있어 따로 세므로 `영어 병기`와 함께 나올 수 있다.
+    """
     raw_lines = text.split("\n")
     masked_lines = mask(text).split("\n")
     findings = [
@@ -266,7 +273,8 @@ FRAMES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "가능성",
         re.compile(
-            r"\b(?:may|might|could|seems?|seemed|appears? to|appeared to"
+            r"\b(?:may(?! \d)|might|could(?:n['’]t)?|seems?|seemed"
+            r"|appears? (?:to|that)|appeared (?:to|that)"
             r"|tends? to|tended to|suggests?|suggested)\b",
             re.IGNORECASE,
         ),

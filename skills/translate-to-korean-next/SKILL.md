@@ -42,7 +42,7 @@ disable-model-invocation: true
 
 문장을 하나씩 옮기지 말고 문단의 생각을 파악한 뒤 한국어 문단으로 쓴다. 약 200,000자까지는 한 번에 번역하고, 더 길면 H2 단위로 나눠 용어와 말투를 이어 간다.
 
-- 코드, URL, 마크다운 구조, 각주 표지, 위키링크 대상, frontmatter의 키는 그대로 둔다. 본문과 frontmatter의 제목은 번역한다.
+- 코드, URL, 마크다운 구조, 각주 표지, 위키링크 대상, frontmatter는 그대로 둔다. 본문의 제목은 모두 번역한다.
 - `--output`이 없으면 원문을 먼저 `<scratch>/source.md`로 복사한다.
 - `Write`로 출력 파일에 번역문만 저장하고 곧바로 `<scratch>/draft.md`로 복사한다.
 
@@ -52,7 +52,7 @@ disable-model-invocation: true
 python3 <skill>/assets/prescan.py <출력경로> --source <원문경로>
 ```
 
-스캐너를 돌리고 `<skill>/references/check.md`와 저장한 번역문을 `Read`한다. check.md 1부대로 **한 번** 고친다.
+`<원문경로>`는 입력 파일이다. 제자리에서 덮어썼으면 `<scratch>/source.md`를 쓴다. 스캐너를 돌리고 `<skill>/references/check.md`와 저장한 번역문을 `Read`한다. check.md 1부대로 **한 번** 고친다.
 
 ### 5. 원문 대조
 
@@ -79,13 +79,13 @@ python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py record -
   · 메모장: 채택 <n>, 기록 <n>
 ```
 
-바로 아래에 "검토할 번역어" 표를 붙인다. 새로 정했거나 사용자 지정 없이 고른 기술 용어와 개념어를 올리고 대안을 하나 이상 적는다. 없으면 `검토할 번역어: 없음`이라고 적는다.
+바로 아래에 `terminology.md`의 "검토할 번역어"대로 표를 붙인다. 대안은 하나 이상 적는다. 올릴 것이 없으면 `검토할 번역어: 없음`이라고 적는다.
 
 | 원문 | 번역어 | 고른 이유 | 대안 |
 |---|---|---|---|
 | held-out set | 홀드아웃 세트 | ML 실무에서 음차가 우세 | 비공개 평가 세트 |
 
-사용자가 번역어를 바꾸면 본문을 고치고 메모장에 `사용자 지정`을 적어 새 줄로 남긴다. 개념어는 이름과 본문의 형태를 함께 적는다.
+사용자가 번역어를 바꾸면 본문을 고치고 `terminology.md`의 같은 절에 따라 메모장에 남긴다.
 
 도중에 멈춰야 하면 어디까지 했고 무엇이 남았는지 알린다.
 

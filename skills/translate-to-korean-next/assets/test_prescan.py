@@ -359,3 +359,33 @@ def test_frequency_and_scope_words_are_listed() -> None:
     assert frames("The job sometimes stalls.") == ["빈도와 범위"]
     assert frames("Only two teams use it.") == ["빈도와 범위"]
     assert frames("The gap was at least 3%.") == ["빈도와 범위"]
+
+
+def test_noun_label_ending_like_a_sentence_is_not_flagged() -> None:
+    assert cats("- 필요: 토큰\n- 중요: 먼저 읽습니다.\n개요:\n") == []
+
+
+def test_colon_after_a_bold_sentence_is_flagged() -> None:
+    assert "문장 뒤 쌍점과 쌍반점" in cats("**이유는 단순합니다**: 캐시가 없습니다.")
+
+
+def test_repeated_gloss_after_latin_bold_or_with_digits_is_flagged() -> None:
+    for gloss in (
+        "SLO(Service Level Objective)",
+        "**경로**(happy path)",
+        "모델(GPT-4)",
+    ):
+        assert "되풀이한 영어 병기" in cats(f"{gloss}입니다. {gloss}입니다.")
+
+
+def test_function_call_is_not_a_gloss() -> None:
+    assert "되풀이한 영어 병기" not in cats("값(x)입니다. 값(x)입니다.")
+
+
+def test_month_of_may_is_not_a_certainty_word() -> None:
+    assert frames("We shipped it in May 2024.") == []
+
+
+def test_negated_and_impersonal_certainty_words_are_listed() -> None:
+    assert frames("It appears that the cache is cold.") == ["가능성"]
+    assert frames("We couldn't reproduce it.") == ["가능성"]
