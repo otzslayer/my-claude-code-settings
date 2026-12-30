@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## 파일
 
-- 병합 규칙: `~/.claude/tag-doc-assets/tag-aliases.json`(`{"옛 태그": "남길 태그"}`). `/link-notes`와 `/tag-doc`도 이 파일을 읽는다. `save-aliases`로만 고친다.
+- 병합 규칙: `~/.claude/tag-note-assets/tag-aliases.json`(`{"옛 태그": "남길 태그"}`). `/link-notes`와 `/tag-note`도 이 파일을 읽는다. `save-aliases`로만 고친다.
 - 정리안: `<scratchpad>/tidy.json`. 이번 실행의 제안을 여기에 모은다.
 
   ```json

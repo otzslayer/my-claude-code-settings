@@ -1,7 +1,7 @@
 # Tag Generation Rules
 
 > Ported and adapted from `obsidian-auto-linker` (`src/obsidian_auto_linker/llm/base.py`).
-> Adapted for `/tag-doc`: Claude generates tags in-session and writes them directly to
+> Adapted for `/tag-note`: Claude generates tags in-session and writes them directly to
 > frontmatter. Removed from the original: backlink rules and JSON output format. Everything
 > below is the kept + adapted ruleset.
 
@@ -54,7 +54,7 @@ Coin a new tag only when no existing tag names the main subject. Examples elsewh
 file may show a tag that does not exist yet; the existing spelling wins.
 
 ### Merged tags
-`~/.claude/tag-doc-assets/tag-aliases.json` maps each retired tag to its surviving tag
+`~/.claude/tag-note-assets/tag-aliases.json` maps each retired tag to its surviving tag
 (`{"ai-agents": "agent"}`). Look up every tag you are about to add: if it is a key, write its
 value instead. This map overrides every example and rule in this file. If the document already
 carries the retired or the surviving tag, add neither.

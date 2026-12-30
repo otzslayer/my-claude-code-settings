@@ -1,10 +1,10 @@
 ---
-name: translate-doc
-description: Translate English markdown to natural Korean using the project's translation prompt and accumulated translation memo. 사용자가 `/translate-doc <input_file> [--output <path>]`로 명시적으로 부를 때만 연다.
+name: translate-to-korean
+description: Translate English markdown to natural Korean using the project's translation prompt and accumulated translation memo. 사용자가 `/translate-to-korean <input_file> [--output <path>]`로 명시적으로 부를 때만 연다.
 disable-model-invocation: true
 ---
 
-# translate-doc
+# translate-to-korean
 
 영어 마크다운, 텍스트 문서를 자연스러운 한국어로 옮긴다. 번역은 이 세션의 **당신(Claude)**이 직접 수행하고 외부 API는 부르지 않는다.
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## 인자
 
-`/translate-doc <input_file> [--output <path>]`
+`/translate-to-korean <input_file> [--output <path>]`
 
 - 첫 위치 인자 = **입력 파일 경로** (필수). 대화에서 경로만 주어졌으면 그 경로다. 없거나 존재하지 않으면 멈추고 무엇이 빠졌는지 알린다.
 - `--output <path>` / `-o <path>` = 출력 파일 경로. 생략하면 **입력 파일을 제자리에서 덮어쓴다.**
@@ -21,7 +21,7 @@ disable-model-invocation: true
 
 ## 자산
 
-`~/.claude/skills/translate-doc/` 아래에 있다.
+`~/.claude/skills/translate-to-korean/` 아래에 있다.
 
 - `references/rules.md`: 번역 규칙의 정본. Step 4의 번역과 Step 8의 워커가 함께 쓴다.
 - `assets/system_prompt.md`: 문체, 제목 번역, 용어, 보존 규칙. `rules.md`와 어긋나면 `rules.md`가 이긴다.
@@ -43,7 +43,7 @@ disable-model-invocation: true
 **한 응답에 네 호출을 함께 넣는다.** 입력 파일, `references/rules.md`, `assets/system_prompt.md`를 `Read`하고 용어 후보를 조회한다.
 
 ```bash
-python3 ~/.claude/skills/translate-doc/assets/translation_memo.py lookup <input_file>
+python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py lookup <input_file>
 ```
 
 메모장과 글로서리는 길어서 `Read`하면 뒤쪽이 조용히 잘린다. 조회 결과만 쓴다.
@@ -102,17 +102,17 @@ python3 ~/.claude/skills/translate-doc/assets/translation_memo.py lookup <input_
 
 ### Step 5: 파일을 쓴다
 
-- `--output`을 생략했으면 **먼저** 원문을 scratchpad의 `translate-doc-source/`에 같은 파일명으로 복사한다. 덮어쓰면 대조할 원문이 사라진다. Step 8의 백업과 디렉터리를 나눈다.
+- `--output`을 생략했으면 **먼저** 원문을 scratchpad의 `translate-to-korean-source/`에 같은 파일명으로 복사한다. 덮어쓰면 대조할 원문이 사라진다. Step 8의 백업과 디렉터리를 나눈다.
 - `Write`로 순수 마크다운만 저장한다.
-- 저장한 직후 초벌을 scratchpad의 `translate-doc-draft/`에 같은 파일명으로 복사한다. Step 9는 이 초벌과 최종본을 대조한다. Step 6과 Step 9에서 고친 문장도 대조 범위에 넣으려는 것이다.
+- 저장한 직후 초벌을 scratchpad의 `translate-to-korean-draft/`에 같은 파일명으로 복사한다. Step 9는 이 초벌과 최종본을 대조한다. Step 6과 Step 9에서 고친 문장도 대조 범위에 넣으려는 것이다.
 
 ### Step 6: 사전 스캔
 
 ```bash
-python3 ~/.claude/skills/translate-doc/assets/prescan.py <출력경로> --source <원문경로>
+python3 ~/.claude/skills/translate-to-korean/assets/prescan.py <출력경로> --source <원문경로>
 ```
 
-원문 경로는 입력 파일이거나 `translate-doc-source/`의 사본이다.
+원문 경로는 입력 파일이거나 `translate-to-korean-source/`의 사본이다.
 
 - **구조** 줄에 어긋난 항목이 있으면 해당 절을 원문과 대조해 누락을 바로 채운다.
 - **등식 문장**과 **긴 문장** 목록은 아래 재독에서 쓴다.
@@ -136,7 +136,7 @@ python3 ~/.claude/skills/translate-doc/assets/prescan.py <출력경로> --source
 **Step 8 위임과 한 응답에 함께 보낸다.** 둘은 같은 파일을 건드리지 않는다.
 
 ```bash
-python3 ~/.claude/skills/translate-doc/assets/translation_memo.py record --doc <문서파일명> \
+python3 ~/.claude/skills/translate-to-korean/assets/translation_memo.py record --doc <문서파일명> \
   '[{"term":"ReAct","ko":"ReAct","context":"LLM 에이전트의 추론-행동 반복 프롬프팅 기법"}]'
 ```
 
@@ -146,7 +146,7 @@ python3 ~/.claude/skills/translate-doc/assets/translation_memo.py record --doc <
 
 ### Step 8: 문장 고쳐 쓰기 (MANDATORY)
 
-clarify-korean-writings의 **자동 반영 모드**로 한 번 고쳐 쓴다. `~/.claude/skills/clarify-korean-writings/references/auto-apply.md`의 "위임하기" 절을 읽고 `clarify-korean-worker`에게 위임한다. 넘길 값:
+clarify-korean-prose의 **자동 반영 모드**로 한 번 고쳐 쓴다. `~/.claude/skills/clarify-korean-prose/references/auto-apply.md`의 "위임하기" 절을 읽고 `clarify-korean-worker`에게 위임한다. 넘길 값:
 
 - **대상 파일**, **영어 원문 경로**, **의역 강도**. 원문 없이는 이 단계를 돌리지 않는다.
 - **사전 스캔 결과**: Step 6의 후보 목록 전문
@@ -155,7 +155,7 @@ clarify-korean-writings의 **자동 반영 모드**로 한 번 고쳐 쓴다. `~
 - 아래 지시문을 그대로:
 
 > 본문은 합니다체를 바탕으로 하고 '-세요'와 '-요'는 위에 적은 말투와 R17을 따른다. 합니다체로 일괄해 되돌리지 않는다. 번역문에 이미 있는 '-죠', '-거든요', '-네요', '-ㄹ까요?'는 R17에 어긋날 때만 고친다. 한다체는 쓰지 않는다. clarify K9의 권고 어미보다 R17이 우선한다. 용어 선택은 메모장에 남긴 번역어를 포함해 바꾸지 않는다.
-> `~/.claude/skills/translate-doc/references/rules.md`를 읽고 함께 적용한다. clarify 규칙과 부딪히면 rules.md를 따른다. `전체` 표시가 있는 규칙은 문서를 한 번 통독하며 판정한다.
+> `~/.claude/skills/translate-to-korean/references/rules.md`를 읽고 함께 적용한다. clarify 규칙과 부딪히면 rules.md를 따른다. `전체` 표시가 있는 규칙은 문서를 한 번 통독하며 판정한다.
 > 문단마다 한국어 필자가 쓴 글의 리듬으로 읽히는지 본다. 영어 문장 틀이 남은 문단은 문장 경계부터 다시 잡는다. 이미 자연스러운 문장은 그대로 둔다.
 > 사전 스캔 결과는 후보다. 원문의 대응 구간을 보고 고칠지 정한다.
 > 원문의 may, might, only, most, suggest 같은 한정은 K6보다 먼저 지킨다. C7을 적용할 때 원문에 없는 인과나 대조를 만들지 않는다.
@@ -169,7 +169,7 @@ clarify-korean-writings의 **자동 반영 모드**로 한 번 고쳐 쓴다. `~
 
 ### Step 9: 충실도 대조 (MANDATORY)
 
-**마지막에 뜻을 확인하는 단계다. 매끄러운 한국어만 읽어서는 빠진 것이 보이지 않으므로 원문과 짝지어 본다.** `translate-doc-draft/`의 초벌과 최종 파일을 `diff`하고 최종 파일을 읽는다. 워커의 백업이 아니라 초벌과 비교하는 까닭은 Step 6 재독에서 고친 문장까지 보려는 데 있다.
+**마지막에 뜻을 확인하는 단계다. 매끄러운 한국어만 읽어서는 빠진 것이 보이지 않으므로 원문과 짝지어 본다.** `translate-to-korean-draft/`의 초벌과 최종 파일을 `diff`하고 최종 파일을 읽는다. 워커의 백업이 아니라 초벌과 비교하는 까닭은 Step 6 재독에서 고친 문장까지 보려는 데 있다.
 
 먼저 볼 곳은 아래 세 가지다. 나머지는 문단 단위로 누락과 추가를 본다.
 

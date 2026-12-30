@@ -1,9 +1,9 @@
 ---
-name: capturing-learnings
+name: capture-learning
 description: Record one durable learning from completed work into docs/solutions/. Use after finishing a task, branch, or debugging session — or when the user asks for a retrospective, 회고, 학습 기록, "이번 작업에서 배운 것 정리해줘", "이 브랜치에서 학습할 내용을 찾아 작성해줘". Judges first whether a learning exists; writing nothing is a valid outcome. One learning per run.
 ---
 
-# 학습 기록 (capturing-learnings)
+# 학습 기록 (capture-learning)
 
 작업에서 배운 것을 `docs/solutions/`에 영구 지식으로 남긴다.
 

@@ -23,17 +23,17 @@ from pathlib import Path
 
 VAULT = Path("/Users/jayhan/Vault")
 LOG_DIR = Path("/Users/jayhan/Vault-backups/link-notes")
-ALIASES = Path.home() / ".claude/tag-doc-assets/tag-aliases.json"
+ALIASES = Path.home() / ".claude/tag-note-assets/tag-aliases.json"
 MAPS = "5. Maps/"
-QUEUE = "0. Inbox/Reading Queue/"
 SKIP = ("9. Templates/", "TaskNotes/", "4. Archive/Leetcode/", "_mdbase/")
-# 태그 정리는 연결 대상이 아닌 Leetcode와 armarium도 포함한다
+# 태그 정리는 연결 대상이 아닌 Leetcode도 포함한다
 TAG_SKIP = ("9. Templates/", "TaskNotes/", "_mdbase/")
 # TaskNotes 플러그인이 할 일을 구분하는 태그
 TASK_TAG = "task"
 BOOKS = "armarium/"
+# 모든 책 노트의 up에 들어가는 중심 노트
+BOOK_MAP = MAPS + "책.md"
 MAX_UP, MAX_RELATED, MAX_TAGS = 2, 5, 5
-DONE = "완독"
 # 글자로 시작하고 YAML이 다른 값으로 읽지 않는 태그만 따옴표 없이 쓴다
 PLAIN_TAG = re.compile(
     r"(?!(?:true|false|null|yes|no|on|off|y|n)\Z)[^\W\d_][\w/.+-]*", re.I
@@ -176,25 +176,34 @@ class Index:
 
 
 def is_scope(note: Note) -> bool:
-    return not note.path.startswith((*SKIP, MAPS, BOOKS))
+    return not note.path.startswith((*SKIP, MAPS))
 
 
-def is_unread(note: Note) -> bool:
-    if DONE in " ".join(note.values("status") or []):
-        return False
-    return note.path.startswith(QUEUE) or bool(note.values("url"))
+def is_book(path: str) -> bool:
+    return path.startswith(BOOKS)
+
+
+def content(note: Note) -> str:
+    """노트의 내용. 책 노트는 본문이 비어 있어 소개글과 목차를 대신 쓴다."""
+    if not is_book(note.path):
+        return note.body
+    blocks = re.findall(
+        r"^(?:description|toc):(.*?)(?=^\S|\Z)", note.front or "", re.M | re.S
+    )
+    return "\n".join([*blocks, note.body])
 
 
 def pending(notes: dict[str, Note]) -> dict[str, list[str]]:
     scope = [n for n in notes.values() if is_scope(n)]
     return {
         "up": [n.path for n in scope if n.values("up") is None],
-        "related": [
+        "related": [n.path for n in scope if n.values("related") is None],
+        # 책의 태그는 Armarium 플러그인이 붙인다
+        "tags": [
             n.path
             for n in scope
-            if n.values("related") is None and not is_unread(n)
+            if not n.values("tags") and not is_book(n.path)
         ],
-        "tags": [n.path for n in scope if not n.values("tags")],
     }
 
 
@@ -203,7 +212,7 @@ def tokens(note: Note) -> Counter[str]:
     for tag in note.values("tags") or []:
         count["#" + tag.lower()] += 40
         count.update(dict.fromkeys(tag.lower().split("-"), 6))
-    for text, weight in ((note.name, 12), (note.body[:12000], 1)):
+    for text, weight in ((note.name, 12), (content(note)[:12000], 1)):
         for word in re.findall(r"[a-z][a-z0-9+#.-]+|[가-힣]{2,}", text.lower()):
             # 조사와 어미가 달라도 같은 낱말로 세려고 한글은 앞 세 글자만 쓴다
             count[word.strip(".-") if word[0] < "가" else word[:3]] += weight
@@ -213,12 +222,8 @@ def tokens(note: Note) -> Counter[str]:
 def candidates(
     notes: dict[str, Note], wanted: list[str], size: int
 ) -> dict[str, list[str]]:
-    """읽은 글과 직접 쓴 노트 중에서 비슷한 순서로 후보를 고른다."""
-    pool = {
-        p: tokens(n)
-        for p, n in notes.items()
-        if is_scope(n) and not is_unread(n)
-    }
+    """연결 대상 노트 중에서 비슷한 순서로 후보를 고른다."""
+    pool = {p: tokens(n) for p, n in notes.items() if is_scope(n)}
     df = Counter(t for c in pool.values() for t in c)
     inverted: dict[str, list[tuple[str, float]]] = defaultdict(list)
     vectors: dict[str, dict[str, float]] = {}
@@ -242,15 +247,19 @@ def candidates(
         folder = path.rsplit("/", 1)[0]
         ranked = sorted(
             (p for p in score if p != path),
-            # 같은 폴더끼리는 이미 up으로 묶이므로 다른 곳의 노트를 앞세운다
-            key=lambda p: -score[p] * (0.6 if p.startswith(folder) else 1.0),
+            # 같은 폴더끼리는 이미 up으로 묶이므로 다른 곳의 노트를 앞세운다.
+            # 책은 주제와 관계없이 한 폴더에 모여 있어 예외로 둔다.
+            key=lambda p: (
+                -score[p]
+                * (0.6 if p.startswith(folder) and not is_book(p) else 1.0)
+            ),
         )
         result[path] = ranked[:size]
     return result
 
 
 def summary(note: Note, chars: int) -> dict:
-    body = re.sub(r"!\[.*?\]\(.*?\)|https?://\S+", "", note.body)
+    body = re.sub(r"!\[.*?\]\(.*?\)|https?://\S+", "", content(note))
     return {
         "headings": re.findall(r"^#{1,3} (.+)$", body, re.M)[:8],
         "excerpt": " ".join(body.split())[:chars],
@@ -291,11 +300,13 @@ def plan(
     path = index.resolve(item["path"])
     note = index.notes[path]
     fields: dict[str, list[str]] = {}
-    for key, limit in (("up", MAX_UP), ("related", MAX_RELATED)):
+    max_up = MAX_UP
+    if is_book(path):
+        item = {**item, "up": [BOOK_MAP, *item.get("up", [])]}
+        max_up += 1
+    for key, limit in (("up", max_up), ("related", MAX_RELATED)):
         if key not in item:
             continue
-        if key == "related" and is_unread(note):
-            raise LinkError("안 읽은 글에는 related를 붙이지 않는다")
         old = [index.resolve(v) for v in note.values(key) or []]
         merged = list(
             dict.fromkeys(old + [index.resolve(v) for v in item[key]])
@@ -318,6 +329,64 @@ def plan(
     return fields
 
 
+def backlinks(
+    index: Index, proposed: dict[str, list[str]]
+) -> dict[str, list[str]]:
+    """책마다 새로 더할 되돌아오는 링크를 구한다."""
+    targets = {t for links in proposed.values() for t in links if is_book(t)}
+    result = {}
+    for target in sorted(targets):
+        saved = index.notes[target].values("related")
+        if saved is None and target not in proposed:
+            # 아직 검토하지 않은 책이 대기 목록에서 빠지지 않게 한다
+            continue
+        try:
+            known = {index.resolve(v) for v in saved or []}
+        except LinkError:
+            continue
+        known |= set(proposed.get(target, []))
+        sources = [p for p, links in proposed.items() if target in links]
+        room = max(0, MAX_RELATED - len(known))
+        result[target] = [p for p in sources if p not in known][:room]
+    return {target: links for target, links in result.items() if links}
+
+
+def with_backlinks(
+    index: Index,
+    items: list[dict],
+    vocabulary: set[str],
+    aliases: dict[str, str],
+) -> list[dict]:
+    """책이 다른 책을 related로 가리키면 그 책에도 되돌아오는 링크를 더한다."""
+
+    def reviewed_book(item: dict) -> str | None:
+        """기록할 수 있고 related까지 고른 책이면 경로를 돌려준다."""
+        try:
+            plan(index, item, vocabulary, aliases)
+        except LinkError:
+            return None
+        path = index.resolve(item["path"])
+        return path if is_book(path) and "related" in item else None
+
+    paths = [reviewed_book(item) for item in items]
+    proposed = {
+        path: [index.resolve(v) for v in item["related"]]
+        for path, item in zip(paths, items, strict=True)
+        if path
+    }
+    extra = backlinks(index, proposed)
+    return [
+        {**item, "related": [*item["related"], *extra[path]]}
+        if path in extra
+        else item
+        for path, item in zip(paths, items, strict=True)
+    ] + [
+        {"path": target, "related": links}
+        for target, links in extra.items()
+        if target not in proposed
+    ]
+
+
 def apply(
     vault: Path,
     items: list[dict],
@@ -330,7 +399,7 @@ def apply(
     vocabulary = {t for n in notes.values() for t in n.values("tags") or []}
     errors: list[dict] = []
     changes: list[Change] = []
-    for item in items:
+    for item in with_backlinks(index, items, vocabulary, aliases or {}):
         try:
             fields = plan(index, item, vocabulary, aliases or {})
             full = vault / index.resolve(item["path"])

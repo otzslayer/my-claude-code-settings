@@ -1,6 +1,6 @@
-# banner-doc 소스 배선 참조
+# add-historical-banner 소스 배선 참조
 
-> `banner-doc-assets/search-and-vetting.md`(SSOT 본진)이 조건부로 가리키는 참조 파일이다.
+> `add-historical-banner-assets/search-and-vetting.md`(SSOT 본진)이 조건부로 가리키는 참조 파일이다.
 > 매 실행에 필요하지 않은 것만 여기 둔다. 세 갈래 중 하나에 해당할 때만 읽는다.
 >
 > 1. **폴백**: 1차 소스 셋으로 통과 후보가 2개 미만이라 LoC나 그 밖의 소스로 내려갈 때
@@ -97,7 +97,7 @@ https://www.loc.gov/pictures/search/?q=<검색어>&fo=json
 ```
 
 ```bash
-curl -s -H 'User-Agent: banner-doc/1.0 (Claude Code; contact via user)' \
+curl -s -H 'User-Agent: add-historical-banner/1.0 (Claude Code; contact via user)' \
   'https://www.loc.gov/pictures/search/?q=steam%20engine&fo=json'
 ```
 
@@ -118,7 +118,7 @@ curl -s -H 'User-Agent: banner-doc/1.0 (Claude Code; contact via user)' \
 불리언을 확인한다:
 
 ```bash
-curl -s -H 'User-Agent: banner-doc/1.0 (Claude Code; contact via user)' \
+curl -s -H 'User-Agent: add-historical-banner/1.0 (Claude Code; contact via user)' \
   'https://www.loc.gov/pictures/item/<pk>/?fo=json'
 ```
 

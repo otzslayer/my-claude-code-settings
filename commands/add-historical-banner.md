@@ -4,14 +4,14 @@ argument-hint: <input_file>
 allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch, AskUserQuestion
 ---
 
-# banner-doc
+# add-historical-banner
 
 Obsidian 노트를 읽어 그 글에 어울리는 **공개 도메인(PD) 역사 이미지**(고판화, 고지도, 빈티지
 도표, 고전 회화) 후보 2~3개를 찾아 제시하고, 사용자가 고르면 그 **원격 이미지 URL + 출처 메타**를
 노트의 Pixel Banner 프론트매터에 **제자리 기록**한다.
 
-`/tag-doc`, `/translate-doc`과 같은 전역 커맨드 계열이지만 결정적인 차이가 있다. 이들은 **세션
-안에서 끝나고 외부 API를 쓰지 않는** 반면, `/banner-doc`은 **웹 검색과 이미지 조회로 외부 네트워크에
+`/tag-note`, `/translate-to-korean`과 같은 전역 커맨드 계열이지만 결정적인 차이가 있다. 이들은 **세션
+안에서 끝나고 외부 API를 쓰지 않는** 반면, `/add-historical-banner`는 **웹 검색과 이미지 조회로 외부 네트워크에
 접근하는 에이전트형 커맨드**다. 또한 이 커맨드는 Obsidian **Pixel Banner 플러그인의 "URL 이미지
 허용" 설정이 켜져 있다고 전제**한다. 그 플러그인이 프론트매터의 `banner` URL로 노트 상단 배너를
 렌더한다. 이 커맨드는 설정을 바꾸지 않고 전제만 상기한다.
@@ -27,8 +27,8 @@ Parse:
 
 ## Assets
 
-- **검색과 감별의 SSOT**: `~/.claude/banner-doc-assets/search-and-vetting.md`. 매 실행에 읽는다.
-- **소스 배선 참조**: `~/.claude/banner-doc-assets/sources-and-fields.md`. 조건부로 읽는다.
+- **검색과 감별의 SSOT**: `~/.claude/add-historical-banner-assets/search-and-vetting.md`. 매 실행에 읽는다.
+- **소스 배선 참조**: `~/.claude/add-historical-banner-assets/sources-and-fields.md`. 조건부로 읽는다.
   ① 통과 후보가 2개 미만이라 보조 소스로 내려갈 때, ② 파서가 낸 표 밖의 소스 필드를 봐야 할 때,
   ③ 검색 쿼리를 손보려는 편집 세션일 때다.
 
@@ -36,7 +36,7 @@ Parse:
 
 ### Step 1: 로드 & 주제 신호
 1. 입력 노트를 `Read`로 읽는다.
-2. 자산(`~/.claude/banner-doc-assets/search-and-vetting.md`)을 `Read`로 읽고 모든 섹션을 내재화한다.
+2. 자산(`~/.claude/add-historical-banner-assets/search-and-vetting.md`)을 `Read`로 읽고 모든 섹션을 내재화한다.
 3. **주제 신호 해석 순서**: 프론트매터 `title` → 파일명(확장자를 떼고 구분자를 공백으로 바꾼다) →
    본문 첫 H1(`# `).
 4. **본문도 컨셉 재료로 쓴다.** 제목만으로 검색어를 짜면 뜻이 넓은 일반어가 되어 관련도가 떨어진다.
@@ -59,7 +59,7 @@ fan-out 콜에 들어가므로 소스가 세 곳이어도 라운드트립은 2�
 2. **콜 2**: 저장된 JSON을 한 번에 파싱해 **컴팩트 표만** 출력한다. raw JSON은 컨텍스트에
    내보내지 않는다. 표에 6개 `banner*` 필드가 `src`까지 다 들어가므로 **선택 뒤 재파싱은 없다.**
 3. **빈 결과가 나온 검색어는 버리고** 다음 컨셉으로 넘어간다.
-4. **폴백**: 통과 후보가 2개 미만일 때만 `banner-doc-assets/sources-and-fields.md`를 읽고 LoC 등
+4. **폴백**: 통과 후보가 2개 미만일 때만 `add-historical-banner-assets/sources-and-fields.md`를 읽고 LoC 등
    보조 소스로 내려간다. **AIC(시카고 미술관)는 제외**한다(Cloudflare 핫링크 불가).
 
 ### Step 4: 감별 (컨택트 시트 `Read` 1회)
@@ -84,7 +84,7 @@ fan-out 콜에 들어가므로 소스가 세 곳이어도 라운드트립은 2�
 2. `AskUserQuestion`으로 최종 후보를 제시한다. 각 옵션:
    - `label`: 작가와 소재를 담은 짧은 제목.
    - `description`: **이미지 URL**과 원제, 작가, 연도, 라이선스, 이 글에 맞는 이유 한 줄.
-3. **옵션 상한 = 4개** (형제 `translate-doc.md`와 동일 제약). 후보 + 메타 옵션 총합이 4개를 넘지
+3. **옵션 상한 = 4개** (형제 `translate-to-korean`과 동일 제약). 후보 + 메타 옵션 총합이 4개를 넘지
    않게 후보 수를 제한한다:
    - `banner` 필드 **없음** → 후보 최대 **3개** + "다 별로 → 재검색" = 4.
    - `banner` 필드 **있음** → 후보 최대 **2개** + "현재 배너 유지" + "다 별로 → 재검색" = 4.

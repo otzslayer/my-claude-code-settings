@@ -33,7 +33,7 @@ bash ~/.claude/scripts/install.sh
 | `output-styles/korean.md` | 한국어 출력 스타일 |
 | `skills/` | 직접 만든 스킬 11종 |
 | `commands/` | Obsidian 노트용 슬래시 커맨드 3종 |
-| `tag-doc-assets/` | `/tag-doc`의 태그 규칙과, `/link-notes`, `/tidy-tags`도 함께 읽는 태그 병합 규칙(`tag-aliases.json`) |
+| `tag-note-assets/` | `/tag-note`의 태그 규칙과, `/link-notes`, `/tidy-tags`도 함께 읽는 태그 병합 규칙(`tag-aliases.json`) |
 | `hooks/` | 훅 스크립트 4종 |
 | `agents/` | 서브에이전트 정의 14종 |
 | `scripts/` | 설치기, `settings.json` 필터, 메모리 seed 동기화 |
@@ -44,26 +44,26 @@ bash ~/.claude/scripts/install.sh
 | 스킬 | 하는 일 |
 |---|---|
 | `write-korean-doc` | 한국어 문서를 인터뷰부터 점검 스크립트까지 거쳐 새로 씀 |
-| `clarify-korean-writings` | 읽기 어려운 한국어 문장을 찾아 문장 구조를 바꿔 다시 씀. 직접 부르면 고른 수정안만 반영하고 문서 작성과 번역 끝에서는 묻지 않고 반영함 |
-| `translate-doc` | 영어 마크다운을 한국어로 번역함. `/translate-doc`으로만 실행됨 |
+| `clarify-korean-prose` | 읽기 어려운 한국어 문장을 찾아 문장 구조를 바꿔 다시 씀. 직접 부르면 고른 수정안만 반영하고 문서 작성과 번역 끝에서는 묻지 않고 반영함 |
+| `translate-to-korean` | 영어 마크다운을 한국어로 번역함. `/translate-to-korean`으로만 실행됨 |
 | `write-korean-docstring` | Python 패키지의 docstring을 한국어 습니다체로 쓰거나 통일함 |
-| `capturing-learnings` | 끝난 작업에서 배운 것 하나를 `docs/solutions/`에 기록함. 기록할 것이 없으면 쓰지 않음 |
+| `capture-learning` | 끝난 작업에서 배운 것 하나를 `docs/solutions/`에 기록함. 기록할 것이 없으면 쓰지 않음 |
 | `python-coding-style` | Python 코드 스타일과 ruff 설정의 원본 |
 | `python-architecture` | Python 프로젝트의 레이어드 구조와 의존 방향 |
 | `fastapi-project-structure` | FastAPI 프로젝트 스캐폴딩 템플릿 |
-| `editorial-flow-diagram` | 흐름도를 엔지니어링 블로그 스타일의 PNG나 SVG로 다시 그림 |
+| `draw-flow-diagram` | 흐름도를 엔지니어링 블로그 스타일의 PNG나 SVG로 다시 그림 |
 | `link-notes` | Obsidian 볼트의 새 노트에 상위 주제, 관련 노트, 태그를 제안하고 승인받은 것만 frontmatter에 기록함. `/link-notes`로만 실행됨 |
 | `tidy-tags` | 볼트의 태그 현황을 재고 승인받은 병합과 제거만 기록한 뒤 병합 규칙을 저장함. `/tidy-tags`로만 실행됨 |
 
-`link-notes`와 `tidy-tags`, `/tag-doc`은 `skills/link-notes/scripts/link_notes.py`를 함께 씁니다. 이 스크립트에는 볼트와 기록 폴더의 경로가 이 머신 기준으로 적혀 있으므로 다른 머신에서는 `VAULT`와 `LOG_DIR`을 고쳐야 합니다.
+`link-notes`와 `tidy-tags`, `/tag-note`는 `skills/link-notes/scripts/link_notes.py`를 함께 씁니다. 이 스크립트에는 볼트와 기록 폴더의 경로가 이 머신 기준으로 적혀 있으므로 다른 머신에서는 `VAULT`와 `LOG_DIR`을 고쳐야 합니다.
 
 ### 커맨드와 훅
 
 | 이름 | 종류 | 하는 일 |
 |---|---|---|
-| `/tag-doc` | 커맨드 | 마크다운 frontmatter에 영어 기술 태그를 5개까지 붙임. 볼트의 기존 태그에서 먼저 고르고 병합 규칙을 적용함. `/translate-doc`의 앞 단계 |
-| `/banner-doc` | 커맨드 | 퍼블릭 도메인 역사 이미지를 찾아 Pixel Banner frontmatter에 기록함 |
-| `/add-banner-from-unsplash` | 커맨드 | Unsplash 사진 세 장 가운데 하나를 고르게 해 Pixel Banner frontmatter에 기록함 |
+| `/tag-note` | 커맨드 | 마크다운 frontmatter에 영어 기술 태그를 5개까지 붙임. 볼트의 기존 태그에서 먼저 고르고 병합 규칙을 적용함. `/translate-to-korean`의 앞 단계 |
+| `/add-historical-banner` | 커맨드 | 퍼블릭 도메인 역사 이미지를 찾아 Pixel Banner frontmatter에 기록함 |
+| `/add-unsplash-banner` | 커맨드 | Unsplash 사진 세 장 가운데 하나를 고르게 해 Pixel Banner frontmatter에 기록함 |
 | `mattpocock-flow.sh` | `UserPromptSubmit` 훅 | 플로우 명령을 치면 세션당 한 번 정지 규칙과 단계 안내를 주입함 |
 | `python-style-once.sh` | `PreToolUse` 훅 | `.py` 파일을 편집할 때 `python-coding-style`을 세션당 한 번 안내함 |
 | `notify_stop.sh`, `notify_noti.sh` | `Stop`, `Notification` 훅 | macOS 알림 CLI인 grrr로 알림을 보냄. 등록은 머신 로컬이라 커밋되지 않음 |
@@ -120,9 +120,9 @@ flowchart TD
 
 | 작업 | 쓰는 것 |
 |---|---|
-| 새 문서 쓰기 | `write-korean-doc`: 인터뷰, 원문 재확인, 개요 확인, 절별 작성, `scripts/check.py` 점검, `clarify-korean-writings` 자동 반영 |
-| 이미 쓴 글 고쳐 쓰기 | `clarify-korean-writings`: 수정안을 보고한 뒤 고른 것만 반영함 |
-| 영어 문서 번역 | `/tag-doc`으로 태그를 붙인 뒤 `/translate-doc`: `clarify-korean-writings` 자동 반영으로 문장을 고친 뒤 원문과 대조 |
+| 새 문서 쓰기 | `write-korean-doc`: 인터뷰, 원문 재확인, 개요 확인, 절별 작성, `scripts/check.py` 점검, `clarify-korean-prose` 자동 반영 |
+| 이미 쓴 글 고쳐 쓰기 | `clarify-korean-prose`: 수정안을 보고한 뒤 고른 것만 반영함 |
+| 영어 문서 번역 | `/tag-note`로 태그를 붙인 뒤 `/translate-to-korean`: `clarify-korean-prose` 자동 반영으로 문장을 고친 뒤 원문과 대조 |
 | Python docstring | `write-korean-docstring` |
 
 ## 코드 탐색 도구

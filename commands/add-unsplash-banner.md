@@ -4,14 +4,14 @@ argument-hint: <input_file>
 allowed-tools: Read, Write, Edit, Bash, AskUserQuestion
 ---
 
-# add-banner-from-unsplash
+# add-unsplash-banner
 
 Obsidian 노트를 읽어 그 글의 주제와 결에 맞는 **Unsplash 무료 사진** 후보 3개를 찾아 제시하고,
 사용자가 고르면 그 사진의 **원격 URL + 출처 메타**를 노트의 Pixel Banner 프론트매터에 **제자리
 기록**한다.
 
-형제 커맨드 `/banner-doc`과 같은 흐름이고 출력 필드도 같은 6개 `banner*`라서 두 커맨드는 서로의
-결과를 덮어쓸 수 있다. 차이는 소스다. `/banner-doc`이 공개 도메인 역사 자료를 찾는 반면 이 커맨드는
+형제 커맨드 `/add-historical-banner`와 같은 흐름이고 출력 필드도 같은 6개 `banner*`라서 두 커맨드는 서로의
+결과를 덮어쓸 수 있다. 차이는 소스다. `/add-historical-banner`가 공개 도메인 역사 자료를 찾는 반면 이 커맨드는
 **Unsplash 공식 API**로 현대 사진을 찾고, 라이선스 판정 대신 **Unsplash API 약관**(핫링크, 다운로드
 트래킹, 작가 표기)을 지킨다. Pixel Banner의 **"URL 이미지 허용" 설정이 켜져 있다고 전제**하고 설정은
 바꾸지 않는다.

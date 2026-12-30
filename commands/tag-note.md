@@ -1,15 +1,15 @@
 ---
-description: Add English technical tags to a markdown document's frontmatter in place (pre-step to /translate-doc)
+description: Add English technical tags to a markdown document's frontmatter in place (pre-step to /translate-to-korean)
 argument-hint: <input_file>
 allowed-tools: Read, Write, Edit, Bash(~/.claude/skills/link-notes/scripts/link_notes.py tags)
 ---
 
-# tag-doc
+# tag-note
 
 Add technical tags to an English markdown document's YAML frontmatter, **in place**. Tag
 generation is performed by **you (Claude)** in this session — no external API call, no
-database. The vault is read only for its existing tag list. This is the pre-step to `/translate-doc`: tags written
-here are preserved verbatim by translate-doc and inherited by the Korean output.
+database. The vault is read only for its existing tag list. This is the pre-step to `/translate-to-korean`: tags written
+here are preserved verbatim by translate-to-korean and inherited by the Korean output.
 
 ## Arguments
 
@@ -22,15 +22,15 @@ If no input file is provided or the path does not exist, stop and tell the user 
 
 ## Assets
 
-- Tag rules: `~/.claude/tag-doc-assets/tag-rules.md`
-- Merged tags: `~/.claude/tag-doc-assets/tag-aliases.json` (retired tag → surviving tag)
+- Tag rules: `~/.claude/tag-note-assets/tag-rules.md`
+- Merged tags: `~/.claude/tag-note-assets/tag-aliases.json` (retired tag → surviving tag)
 
 ## Workflow
 
 ### Step 1 — Load
 1. `Read` the input file.
-2. `Read` the tag rules file (`~/.claude/tag-doc-assets/tag-rules.md`) and internalize every section.
-3. `Read` the merged tags file (`~/.claude/tag-doc-assets/tag-aliases.json`).
+2. `Read` the tag rules file (`~/.claude/tag-note-assets/tag-rules.md`) and internalize every section.
+3. `Read` the merged tags file (`~/.claude/tag-note-assets/tag-aliases.json`).
 
 ### Step 2 — Resolve the title signal
 The title is the strongest tag signal. Resolve it in this order:
@@ -55,7 +55,7 @@ Determine the frontmatter case and act:
 - **Has frontmatter, no `tags`:** add a `tags` field.
 - **No frontmatter:** create a minimal frontmatter block containing ONLY `tags` and the
   `auto_tagged` marker (see below). Do NOT fabricate a `title` or any other field. (A
-  fabricated English title would be preserved verbatim by translate-doc and leave an English
+  fabricated English title would be preserved verbatim by translate-to-korean and leave an English
   title on the Korean output.)
 - In all cases, preserve every other frontmatter field byte-for-byte.
 

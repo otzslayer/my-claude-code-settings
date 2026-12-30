@@ -1,4 +1,4 @@
-# translate-doc
+# translate-to-korean
 
 영어 마크다운 문서를 한국어로 옮기는 스킬. 번역은 이 세션의 모델이 직접 수행하며 외부 API를
 호출하지 않는다.

@@ -48,30 +48,30 @@
 # (나머지 skills/*는 설치·생성물이라 계속 무시)
 !/skills/
 /skills/*
-!/skills/capturing-learnings/
-!/skills/clarify-korean-writings/
+!/skills/capture-learning/
+!/skills/clarify-korean-prose/
 !/skills/fastapi-project-structure/
 !/skills/python-architecture/
 !/skills/write-korean-doc/
 !/skills/write-korean-docstring/
 !/skills/python-coding-style/
-!/skills/translate-doc/
-!/skills/editorial-flow-diagram/
+!/skills/translate-to-korean/
+!/skills/draw-flow-diagram/
 !/skills/link-notes/
 !/skills/tidy-tags/
-# translate-doc의 assets는 Python 코드 → 캐시·생성물 제외 위해 .md/.py/testdata만 재opt-in
+# translate-to-korean의 assets는 Python 코드 → 캐시·생성물 제외 위해 .md/.py/testdata만 재opt-in
 # (glossary.json과 translation-memo.jsonl은 개인 저장소로 가는 심링크라 계속 미추적.
 #  메모장은 doc 필드에 문서 제목이 남아 공개 저장소에 둘 수 없고, 백업과 다중 머신
 #  동기화는 otzslayer/translation-memo 쪽 git이 담당한다)
-/skills/translate-doc/assets/*
-!/skills/translate-doc/assets/*.md
-!/skills/translate-doc/assets/*.py
-!/skills/translate-doc/assets/testdata/
+/skills/translate-to-korean/assets/*
+!/skills/translate-to-korean/assets/*.md
+!/skills/translate-to-korean/assets/*.py
+!/skills/translate-to-korean/assets/testdata/
 # SKILL.md 백업본은 생성물 → 재무시 (디렉토리 opt-in 뒤에 와야 적용됨)
 /skills/fastapi-project-structure/SKILL.md.bak
-# editorial-flow-diagram의 캐시와 바이트코드는 생성물 → 재무시
-/skills/editorial-flow-diagram/.ruff_cache/
-/skills/editorial-flow-diagram/**/__pycache__/
+# draw-flow-diagram의 캐시와 바이트코드는 생성물 → 재무시
+/skills/draw-flow-diagram/.ruff_cache/
+/skills/draw-flow-diagram/**/__pycache__/
 # write-korean-docstring의 캐시와 바이트코드는 생성물 → 재무시
 /skills/write-korean-docstring/.ruff_cache/
 /skills/write-korean-docstring/**/__pycache__/
@@ -80,14 +80,14 @@
 /skills/link-notes/**/__pycache__/
 
 # doc 스킬 명령어: 디렉토리 opt-in → 전체 무시 → 2개 커맨드만 재opt-in
-# (translate-doc은 커맨드에서 스킬로 옮겨 위 skills/ 절에서 opt-in한다)
+# (translate-to-korean은 커맨드에서 스킬로 옮겨 위 skills/ 절에서 opt-in한다)
 !/commands/
 /commands/*
-!/commands/tag-doc.md
-!/commands/banner-doc.md
-!/commands/add-banner-from-unsplash.md
+!/commands/tag-note.md
+!/commands/add-historical-banner.md
+!/commands/add-unsplash-banner.md
 
 # doc 스킬 에셋: 손-콘텐츠만 opt-in
-# tag-doc·banner-doc은 순수 마크다운
-!/tag-doc-assets/
-!/banner-doc-assets/
+# tag-note·add-historical-banner는 순수 마크다운
+!/tag-note-assets/
+!/add-historical-banner-assets/

@@ -1,5 +1,5 @@
 ---
-name: editorial-flow-diagram
+name: draw-flow-diagram
 description: >-
   Redraw a flowchart, pipeline, or process diagram in a clean editorial
   engineering-blog style (warm ivory canvas, charcoal-outlined rounded nodes,

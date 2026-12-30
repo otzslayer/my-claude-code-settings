@@ -1,10 +1,10 @@
-# banner-doc 검색과 감별의 SSOT
+# add-historical-banner 검색과 감별의 SSOT
 
-> 커맨드(`commands/banner-doc.md`)가 매 실행에 이 파일을 읽는다. 컨셉 도출, 호출 레시피,
-> 중복 배제, 감별 휴리스틱, 쓰기 안전이 여기에 있다. tag-doc과 tag-rules, translate-doc과
+> 커맨드(`commands/add-historical-banner.md`)가 매 실행에 이 파일을 읽는다. 컨셉 도출, 호출 레시피,
+> 중복 배제, 감별 휴리스틱, 쓰기 안전이 여기에 있다. tag-note와 tag-rules, translate-to-korean과
 > translationese-patterns의 분리 구조와 같다.
 >
-> **`banner-doc-assets/sources-and-fields.md`를 읽어야 할 때가 셋 있다.**
+> **`add-historical-banner-assets/sources-and-fields.md`를 읽어야 할 때가 셋 있다.**
 >
 > 1. 통과 후보가 2개 미만이라 **LoC 등 보조 소스로 내려갈 때**
 > 2. 파서가 낸 표 밖의 **소스 필드를 직접 봐야 할 때**
@@ -140,7 +140,7 @@
 
 ```bash
 cd <scratchpad>
-UA='User-Agent: banner-doc/1.0 (Claude Code; contact via user)'
+UA='User-Agent: add-historical-banner/1.0 (Claude Code; contact via user)'
 
 wm(){ curl -s -H "$UA" \
   "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=$2&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime%7Csize&iiurlwidth=1200&format=json" -o "wm_$1.json"; }
@@ -439,7 +439,7 @@ https://iiif.wellcomecollection.org/image/<ID>/full/1024,/0/default.jpg
 3. HTML 제거는 평문을 만들 뿐 YAML 구조 메타문자(`:`, 선두 `-`, `#`, `|`, `"`)를 남긴다. 이스케이프
    없이 기록하면 악의적 소스 메타데이터가 프론트매터를 손상시키거나 외부 키를 주입할 수 있다.
 
-이 방어는 tag-doc에는 불필요했다(자기생성 신뢰값). banner-doc은 소스 파생 값이라 필수다.
+이 방어는 tag-note에는 불필요했다(자기생성 신뢰값). add-historical-banner는 소스 파생 값이라 필수다.
 
 ---
 
@@ -490,7 +490,7 @@ i=0
 while read -r u; do i=$((i+1))
   # 시트용으로만 축소한다. Wellcome URL은 건드리지 않는다 (아래 주의)
   v=$(printf '%s' "$u" | sed -E 's#/1280px-#/500px-#; s#_print\.jpg#_web.jpg#')
-  curl -sL -H 'User-Agent: banner-doc/1.0' -o "c$(printf %02d $i).jpg" "$v" &
+  curl -sL -H 'User-Agent: add-historical-banner/1.0' -o "c$(printf %02d $i).jpg" "$v" &
 done < picks.txt
 wait
 for f in c*.jpg; do [ -s "$f" ] || { echo "drop $f (0바이트)"; rm -f "$f"; }; done   # 0바이트 게이트
